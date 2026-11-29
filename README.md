@@ -11,11 +11,13 @@ Everything in this repo is ready to **cut immediately** (48" × 36" laser sheets
 ## What You Get When You Run This Repo
 
 ### 1. Interactive 3D Rainbow-LED Web Viewer (`viewer/`)
-Orbit the assembled 8 ft 4 in obelisk in real time, compare **Positive** vs. **Negative** side-by-side, switch rainbow LED animations, inspect the sculpted 360° back wrap, and pull apart the physical layers (**birch wood shell → glued paper diffuser → internal LED core**).
+Orbit the assembled 8 ft 4 in obelisk in real time, compare **Positive** vs. **Negative** side-by-side, switch rainbow LED animations, inspect the sculpted 360° back wrap and continuous pyramidion cap flow, and pull apart the physical layers (**birch wood shell → glued paper diffuser → internal LED core**).
 
-| Back 360° Sculpted Wrap (`?cam=back`) | Workshop Lighting + Layer Split (`?variant=positive&env=studio&split=0.85`) |
+| Back 360° Sculpted Wrap (`?cam=back`) | Continuous Pyramidion Cap (`?cam=top`) |
 | --- | --- |
-| ![Back 360° Sculpted Wrap](previews/3d-viewer-back-overlap.png) | ![Workshop Layer Split View](previews/3d-viewer-workshop-split.png) |
+| ![Back 360° Sculpted Wrap](previews/3d-viewer-back-overlap.png) | ![Continuous Pyramidion Cap Close-Up](previews/3d-viewer-top-cap.png) |
+
+![Workshop Lighting + Exploded 3-Layer View](previews/3d-viewer-workshop-split.png)
 
 ### 2. Laser-Ready 48" × 36" Cut Files — Positive & Negative (`cut-files/`)
 Every panel keeps the original obelisk's outer edges, staggered brick-like horizontal seams, and `0.177" × 0.053"` zip-tie slots while stripping out the slow Japanese asanoha lattice (**~80% faster laser cutting**). Every single piece is automatically verified as **1-piece structurally connected** with thickened woodcut lines and curved filleted supports so fragile fingers don't snap off during handling or transport.
@@ -152,8 +154,8 @@ Everything (laser cut SVGs/DXFs/PDFs, 3D GLB/STL models, and the 3D viewer) is d
 | Variant | What Stays Wood | What Glows (Cut Out) | Total Shaft Cut Path | Savings vs. Original |
 | --- | --- | --- | --- | --- |
 | **Original Om + Lattice (`original/`)** | Frame + Om + asanoha web | Thousands of lattice triangles | `21,780"` | — |
-| **Swirl Positive (`cut-files/swirl/positive/`)** | Frame + sculpted 360° woodcut swirl & crown arches | Open glowing windows + giant tunnel + brushstroke slits | `4,425"` | **79.7% less cutting** |
-| **Swirl Negative (`cut-files/swirl/negative/`)** | Frame + shaft panels + bridged tunnel center & ribs | Sculpted 360° glowing woodcut swirl | `3,950"` | **81.9% less cutting** |
+| **Swirl Positive (`cut-files/swirl/positive/`)** | Frame + sculpted 360° woodcut swirl flowing continuously into `Cap 1`–`Cap 6` | Open glowing windows + giant tunnel + brushstroke slits | `4,429"` | **79.7% less cutting** |
+| **Swirl Negative (`cut-files/swirl/negative/`)** | Frame + shaft panels + mostly-wood `Cap 1`–`Cap 6` + bridged tunnel & ribs | Sculpted 360° glowing woodcut swirl rising into the apex | `4,023"` | **81.5% less cutting** |
 
 ---
 
