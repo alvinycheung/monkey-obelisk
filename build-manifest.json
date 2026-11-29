@@ -1,5 +1,5 @@
 {
-  "buildId": "1795986049",
+  "buildId": "1795986352",
   "woodThicknessIn": 0.25,
   "obeliskHeightIn": 100.21,
   "originalCutLengthIn": 21779.8,
@@ -21,13 +21,13 @@
         "positive": {
           "glb": "models/swirl-positive.glb",
           "stl": "models/swirl-positive.stl",
-          "woodTriangles": 217704,
+          "woodTriangles": 217960,
           "bboxIn": [
             18.96,
             21.88,
             100.22
           ],
-          "cutLengthIn": 4426.8,
+          "cutLengthIn": 4429.0,
           "savingsPct": 79.7,
           "cutSheetPreview": "previews/swirl-cut-sheets-positive.png",
           "cutDir": "cut-files/swirl/positive"
@@ -35,14 +35,14 @@
         "negative": {
           "glb": "models/swirl-negative.glb",
           "stl": "models/swirl-negative.stl",
-          "woodTriangles": 275632,
+          "woodTriangles": 275828,
           "bboxIn": [
             18.96,
             21.88,
             100.22
           ],
-          "cutLengthIn": 4015.2,
-          "savingsPct": 81.6,
+          "cutLengthIn": 4022.8,
+          "savingsPct": 81.5,
           "cutSheetPreview": "previews/swirl-cut-sheets-negative.png",
           "cutDir": "cut-files/swirl/negative"
         }

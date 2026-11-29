@@ -285,15 +285,18 @@ def sculpt_swirl_360(root: Path):
         w_left_fn=lambda s: 1.15 * (1.0 - 0.65 * s) + 0.32 * math.sin(s * math.pi),
         w_right_fn=lambda s: 0.90 * (1.0 - 0.68 * s) + 0.26 * math.sin(s * math.pi),
     ))
-    # 4. Upper Face 1 Arch -> lifts smoothly from Face 1 (+15.5, 82.5) right across v=89.39" into Cap Face 1!
+    # 4. Upper Face 1 Arch -> branches TANGENTIALLY off the rising right flank of crown_r (18.8, 78.2),
+    #    hugging crown_r's curvature before lifting smoothly up-left across v=89.39" into Cap Face 1!
     cap_ext_f1_pts, cap_ext_f1_s = eval_chain([
-        ((15.8, 82.2), (14.2, 87.8), (11.5, 92.4), (9.2, 97.3)),
+        ((19.0, 77.6), (17.6, 82.8), (15.4, 86.2), (13.4, 89.6)),
+        ((13.4, 89.6), (11.8, 92.4), (10.5, 95.0), (9.2, 97.3)),
     ])
     added_solids.append(calligraphic_stroke(
         cap_ext_f1_pts, cap_ext_f1_s,
-        w_left_fn=lambda s: 1.10 * (1.0 - 0.65 * s) + 0.30 * math.sin(s * math.pi),
-        w_right_fn=lambda s: 0.85 * (1.0 - 0.68 * s) + 0.25 * math.sin(s * math.pi),
+        w_left_fn=lambda s: min(1.0, s * 5.0) * (1.05 * (1.0 - 0.65 * s) + 0.35 * math.sin(s * math.pi)) + 0.08,
+        w_right_fn=lambda s: min(1.0, s * 5.0) * (0.80 * (1.0 - 0.68 * s) + 0.25 * math.sin(s * math.pi)) + 0.06,
     ))
+    carved_slits.extend(carve_woodcut_streaks(cap_ext_f1_pts, cap_ext_f1_s, [(0.16, 0.72, 0.08, 0.20)]))
     # 5. Soaring Back Wave Crest (Face 2) -> continues organically up from (+22.5, 83.0) into Cap Face 2!
     cap_ext_back_1_pts, cap_ext_back_1_s = eval_chain([
         ((22.2, 82.5), (20.5, 88.2), (17.2, 92.5), (14.2, 97.4)),
