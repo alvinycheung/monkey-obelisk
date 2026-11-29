@@ -221,16 +221,16 @@ def sculpt_swirl_360(root: Path):
         )
     )
 
-    # Flowing upper-right crown arch: branches off the upper wave on Face 2/1 (20.8, 72.5)
-    # and sweeps smoothly LEFT into the upper-right shoulder of the main swirl (9.2, 69.5)
+    # Flowing upper-right crown arch: rises off the upper wave on Face 2/1, arches high across upper Face 1
+    # right toward the shaft-to-cap seam (v ~ 85"), and sweeps into the upper-right shoulder of the main swirl!
     crown_r_pts, crown_r_s = eval_chain([
-        ((21.2, 72.5), (18.2, 79.5), (13.2, 80.5), (8.2, 70.2)),
+        ((21.5, 72.5), (18.8, 83.5), (13.2, 85.0), (8.2, 70.2)),
     ])
     crown_r = calligraphic_stroke(
         crown_r_pts,
         crown_r_s,
-        w_left_fn=lambda s: 0.90 * math.sin(s * math.pi) + 0.36,
-        w_right_fn=lambda s: 0.65 * math.sin(s * math.pi) + 0.30,
+        w_left_fn=lambda s: 1.05 * math.sin(s * math.pi) + 0.40,
+        w_right_fn=lambda s: 0.72 * math.sin(s * math.pi) + 0.32,
     )
     added_solids.append(crown_r)
     carved_slits.extend(carve_woodcut_streaks(crown_r_pts, crown_r_s, [(0.18, 0.82, 0.05, 0.22)]))
@@ -248,6 +248,102 @@ def sculpt_swirl_360(root: Path):
     )
     added_solids.append(crown_l)
     carved_slits.extend(carve_woodcut_streaks(crown_l_pts, crown_l_s, [(0.18, 0.82, 0.08, 0.22)]))
+
+    # -----------------------------------------------------------------------
+    # 3D. CONTINUOUS PYRAMIDION CAP EXTENSIONS (v = 82" -> v = 98.5")
+    #     Seamlessly carries the real shaft swirl currents RIGHT ACROSS the v = 89.39"
+    #     top seam into all 6 pyramidion cap triangles! At v = 89.39" (v_cap = 0),
+    #     6-face circumference = 40.16" (half-circ = 20.08"); by v = 97" (v_cap = 7.6"),
+    #     6-face circumference tapers to 15.4" (each cap triangle narrows from 6.69" -> 2.57").
+    #     Each rising tongue exits tangentially from a shaft crest and spirals gracefully
+    #     up into the pyramidion cap!
+    # -----------------------------------------------------------------------
+    # 1. Front Main Crest -> spirals RIGHT UP across v=89.39" into Cap Face 5 -> Cap Face 6!
+    cap_ext_front_1_pts, cap_ext_front_1_s = eval_chain([
+        ((-3.2, 85.0), (-1.2, 89.5), (1.8, 92.8), (0.6, 97.6)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_front_1_pts, cap_ext_front_1_s,
+        w_left_fn=lambda s: 1.25 * (1.0 - 0.68 * s) + 0.35 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.95 * (1.0 - 0.72 * s) + 0.28 * math.sin(s * math.pi),
+    ))
+    # 2. Front Right Hook Crest -> rises smoothly across Face 6 -> Cap Face 6 -> Cap Face 1!
+    cap_ext_front_2_pts, cap_ext_front_2_s = eval_chain([
+        ((4.8, 84.0), (6.5, 88.5), (7.2, 92.5), (5.2, 97.4)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_front_2_pts, cap_ext_front_2_s,
+        w_left_fn=lambda s: 1.05 * (1.0 - 0.65 * s) + 0.30 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.85 * (1.0 - 0.68 * s) + 0.24 * math.sin(s * math.pi),
+    ))
+    # 3. Upper-Left Crown Arch -> sweeps up from Face 4 (-8.5, 82.0) straight into Cap Face 4 -> Cap Face 5!
+    cap_ext_left_pts, cap_ext_left_s = eval_chain([
+        ((-10.0, 81.2), (-8.4, 87.2), (-6.2, 92.2), (-3.8, 97.4)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_left_pts, cap_ext_left_s,
+        w_left_fn=lambda s: 1.15 * (1.0 - 0.65 * s) + 0.32 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.90 * (1.0 - 0.68 * s) + 0.26 * math.sin(s * math.pi),
+    ))
+    # 4. Upper Face 1 Arch -> lifts smoothly from Face 1 (+15.5, 82.5) right across v=89.39" into Cap Face 1!
+    cap_ext_f1_pts, cap_ext_f1_s = eval_chain([
+        ((15.8, 82.2), (14.2, 87.8), (11.5, 92.4), (9.2, 97.3)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_f1_pts, cap_ext_f1_s,
+        w_left_fn=lambda s: 1.10 * (1.0 - 0.65 * s) + 0.30 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.85 * (1.0 - 0.68 * s) + 0.25 * math.sin(s * math.pi),
+    ))
+    # 5. Soaring Back Wave Crest (Face 2) -> continues organically up from (+22.5, 83.0) into Cap Face 2!
+    cap_ext_back_1_pts, cap_ext_back_1_s = eval_chain([
+        ((22.2, 82.5), (20.5, 88.2), (17.2, 92.5), (14.2, 97.4)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_back_1_pts, cap_ext_back_1_s,
+        w_left_fn=lambda s: 1.20 * (1.0 - 0.65 * s) + 0.35 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.95 * (1.0 - 0.68 * s) + 0.28 * math.sin(s * math.pi),
+    ))
+    # 6. Back Crest Spiral (Face 3) -> sweeps tangentially off the back crest (+28.5, 84.5 -> wraps to -12 on Face 3)
+    #    straight up across v=89.39" into Cap Face 3!
+    cap_ext_back_2_pts, cap_ext_back_2_s = eval_chain([
+        ((27.8, 83.8), (26.2, 88.6), (22.8, 92.8), (19.0, 97.4)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_ext_back_2_pts, cap_ext_back_2_s,
+        w_left_fn=lambda s: 1.15 * (1.0 - 0.65 * s) + 0.32 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.90 * (1.0 - 0.68 * s) + 0.26 * math.sin(s * math.pi),
+    ))
+    # Asymmetric helical pyramidion vortex ribbons wrapping organically across multiple cap triangles
+    # (no two cap triangles are identical — Cap 1..6 assemble in exact order above Face 1..6!)
+    # Ribbon A: Sweeps out of Front Main Crest (Face 5) across Cap 5 -> Cap 6 -> Cap 1
+    cap_helix_a_pts, cap_helix_a_s = eval_chain([
+        ((-4.5, 84.5), (-1.0, 88.8), (3.8, 91.5), (7.5, 94.8)),
+        ((7.5, 94.8), (9.8, 96.6), (8.2, 98.0), (5.5, 97.2)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_helix_a_pts, cap_helix_a_s,
+        w_left_fn=lambda s: 0.78 * (1.0 - 0.65 * s) + 0.25 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.58 * (1.0 - 0.68 * s) + 0.20 * math.sin(s * math.pi),
+    ))
+    # Ribbon B: Sweeps out of Back Soaring Wave (Face 2) across Cap 2 -> Cap 3 -> Cap 4
+    cap_helix_b_pts, cap_helix_b_s = eval_chain([
+        ((21.5, 83.2), (18.8, 88.2), (24.5, 91.8), (28.5, 95.0)),
+        ((28.5, 95.0), (31.0, 96.8), (29.2, 98.0), (26.5, 97.2)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_helix_b_pts, cap_helix_b_s,
+        w_left_fn=lambda s: 0.78 * (1.0 - 0.65 * s) + 0.25 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.58 * (1.0 - 0.68 * s) + 0.20 * math.sin(s * math.pi),
+    ))
+    # Ribbon C: Sweeps out of Upper-Left Crown Arch (Face 4) across Cap 4 -> Cap 5
+    cap_helix_c_pts, cap_helix_c_s = eval_chain([
+        ((-12.0, 81.0), (-9.8, 87.0), (-5.2, 91.2), (-0.8, 94.8)),
+    ])
+    added_solids.append(calligraphic_stroke(
+        cap_helix_c_pts, cap_helix_c_s,
+        w_left_fn=lambda s: 0.68 * (1.0 - 0.55 * s) + 0.22 * math.sin(s * math.pi),
+        w_right_fn=lambda s: 0.50 * (1.0 - 0.60 * s) + 0.18 * math.sin(s * math.pi),
+    ))
 
     # Subtle curved inner tie cradling the front top-crest inner hook curl (6.0, 76.2) into the neck (7.5, 68.5)
     hook_pts, hook_s = eval_chain([((5.2, 76.5), (9.2, 74.5), (9.6, 70.8), (6.8, 67.5))])

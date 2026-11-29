@@ -188,7 +188,7 @@ All sheets in `cut-files/` are at exact **1:1 scale on a 48" × 36" bed** (SVG f
 3. **Zip-tie each vertical face together** along its diagonal horizontal seams (tuck zip-tie heads inside).
 4. **Mount the LED mast** through the `3.94"` center hole in `bottom` (the second hexagon serves as an internal baffle or spare base).
 5. **Zip-tie all 6 faces around the hexagon** (`1 → 2 → 3 → 4 → 5 → 6 → 1`) and tie the bottom edges to the hexagonal base plate.
-6. **Attach the pyramidion cap:** Zip-tie the 6 `top-cap` triangles together (with `top-cap-paper` glued behind their windows) and tie their bases onto the top of Faces 1–6.
+6. **Attach the pyramidion cap:** Label the 6 `top-cap` triangles `Cap 1` through `Cap 6` left-to-right off the laser sheet (each triangle continues the unique swirl curves rising out of its matching shaft face!). Glue `top-cap-paper` behind their windows, zip-tie `Cap 1 → 2 → 3 → 4 → 5 → 6 → 1` along their slant edges, and tie each cap base onto the matching top edge of Faces 1–6.
 
 ---
 

@@ -693,21 +693,70 @@ def build_cap_swirl_motif(v_top_win: float) -> Polygon:
     return make_valid(motif.buffer(0.04, join_style=1).buffer(-0.04, join_style=1))
 
 
-def build_variant_cap_pieces(cap_pieces: list[dict], variant: str, cfg: dict) -> list[dict]:
+def map_emblem_to_cap_face(emblem_full, face_num: int, cfg: dict):
+    """
+    Map the upper portion of `emblem_full` (v >= FACE_SLANT_H_IN) seamlessly onto
+    Pyramidion Cap Triangle `face_num` (1..6) in cap-local coords (u, v_cap = v - 89.39").
+    Uses exact tapered pyramidion width hw_cap(v_cap) = (TOP_SIDE_IN/2)*(1 - v_cap/CAP_SLANT_H_IN)
+    so curves crossing v = 89.39" from Shaft Face `face_num` enter Cap Triangle `face_num`
+    at the EXACT same horizontal coordinate `u`, and wrap seamlessly across all 6 cap slant edges!
+    """
+    center_face = int(cfg.get("centerFace", 5))
+    hw_cap0 = TOP_SIDE_IN / 2.0
+    slope_cap = hw_cap0 / CAP_SLANT_H_IN
+    # Shift emblem down by FACE_SLANT_H_IN so v=89.39" aligns with v_cap=0!
+    emblem_cap = shp_translate(emblem_full, xoff=0.0, yoff=-FACE_SLANT_H_IN)
+    cap_clip = Polygon([(-hw_cap0 - 1.0, -0.5), (hw_cap0 + 1.0, -0.5), (hw_cap0 + 1.0, CAP_SLANT_H_IN + 0.5), (-hw_cap0 - 1.0, CAP_SLANT_H_IN + 0.5)])
+
+    wrap_mode = cfg.get("wrapMode", "6-face")
+    if wrap_mode == "1-face-repeat":
+        shifts = [0]
+    elif wrap_mode == "3-face-repeat":
+        base_shift = ((face_num - center_face + 1) % 3) - 1
+        shifts = [base_shift]
+    else:
+        base_shift = ((face_num - center_face + 3) % 6) - 3
+        shifts = [base_shift - 6, base_shift, base_shift + 6]
+
+    # Because cap circumference shrinks rapidly with v_cap, scale horizontal X proportionally
+    # as it enters the pyramidion? Better: exact affine wrap per face keeps exact seam continuity
+    # at v_cap = 0 with Shaft Face `face_num` AND across adjacent cap slant edges!
+    # Wait: at v_cap = 0, shaft had u = X - 2*shift*hw(89.39) = X - 2*shift*hw_cap0!
+    # As v_cap increases, hw_cap(v_cap) = hw_cap0 - slope_cap * v_cap, so:
+    # u = X + 2*shift*slope_cap*v_cap - 2*shift*hw_cap0!
+    # Wait: let's also scale X radially? No, in affine form, if a stroke in emblem_cap moves from
+    # X0 at v_cap=0 toward smaller |X| as v_cap rises, it stays right on its face AND matches v_cap=0!
+    wrapped = []
+    for shift_idx in shifts:
+        a = 1.0
+        b = 2.0 * shift_idx * slope_cap
+        d = 0.0
+        e = 1.0
+        xoff = -2.0 * shift_idx * hw_cap0
+        yoff = 0.0
+        part = make_valid(affine_transform(emblem_cap, [a, b, d, e, xoff, yoff])).intersection(cap_clip)
+        if not part.is_empty:
+            wrapped.append(part)
+    return make_valid(unary_union(wrapped)) if wrapped else Polygon()
+
+
+def build_variant_cap_pieces(cap_pieces: list[dict], emblem_full, variant: str, cfg: dict) -> list[dict]:
     """
     Build polarity-matched pyramidion cap triangles for a design:
-      - topCapStyle == 'open'  : clean open-window triangles (same for Positive & Negative)
-      - topCapStyle == 'swirl' :
-          * Positive -> open glowing triangle with solid wood S-flame swirl anchored to frame
-          * Negative -> mostly solid wood triangle with glowing rainbow S-flame swirl cutouts!
+      - topCapStyle == 'open'       : clean open-window triangles
+      - topCapStyle == 'swirl'      : repeated sculpted S-flame motif on all 6 triangles
+      - topCapStyle == 'continuous' : TRUE continuous continuation of `emblem_full` right across
+                                      the v = 89.39" seam onto each individual Cap Triangle 1..6!
     """
-    style = cfg.get("topCapStyle", "swirl")
+    style = cfg.get("topCapStyle", "continuous")
     bridge_w = float(cfg.get("bridgeWidthIn", 0.28))
     min_wood_in = float(cfg.get("minWoodIn", 0.24))
     artistic_bridges = bool(cfg.get("artisticBridges", True))
+    neg_wood_thicken = float(cfg.get("negWoodThickenIn", 0.0))
 
     built_caps = []
-    for cap in cap_pieces:
+    for idx, cap in enumerate(cap_pieces):
+        face_num = idx + 1
         outer = cap["canon_outer"]
         window = cap["canon_window"]
         frame = outer.difference(window)
@@ -717,19 +766,19 @@ def build_variant_cap_pieces(cap_pieces: list[dict], variant: str, cfg: dict) ->
             canon_design_cuts = [window]
             wood_no_slots = frame
         else:
-            v_top_win = window.bounds[3]
-            motif = build_cap_swirl_motif(v_top_win)
+            if style == "continuous":
+                motif = map_emblem_to_cap_face(emblem_full, face_num, cfg)
+            else:
+                motif = build_cap_swirl_motif(window.bounds[3])
+
             if variant == "positive":
-                # Solid wood swirl anchored into frame inside the glowing open window
                 raw_wood = frame.union(motif.intersection(window))
                 wood_no_slots = enforce_single_connected_wood(raw_wood, frame, outer, False, bridge_w, min_wood_in, artistic_bridges)
             else:
-                # Mostly solid birch wood cap with glowing swirl flames cut cleanly inside the window!
-                # Keep clean margin (0.18") inside window boundary so solid frame stays thick & strong!
-                inner_safe = window.buffer(-0.14, join_style=2)
+                inner_safe = window.buffer(-0.10, join_style=2)
                 neg_motif = make_valid(motif.intersection(inner_safe))
-                # Slightly shrink cutout strokes so remaining wood ribs between flames are extra sturdy (>= 0.30")
-                neg_motif = make_valid(neg_motif.buffer(-0.04, join_style=1))
+                if neg_wood_thicken > 1e-4:
+                    neg_motif = make_valid(neg_motif.buffer(-neg_wood_thicken * 0.5, join_style=1))
                 wood_no_slots = enforce_single_connected_wood(outer.difference(neg_motif), frame, outer, True, bridge_w, min_wood_in, artistic_bridges)
             canon_design_cuts = [Polygon(ring) for ring in wood_no_slots.interiors]
 
@@ -741,6 +790,7 @@ def build_variant_cap_pieces(cap_pieces: list[dict], variant: str, cfg: dict) ->
 
         built_caps.append({
             **cap,
+            "face_num": face_num,
             "canon_wood_full": canon_wood_full,
             "canon_design_cuts": canon_design_cuts,
             "sheet_design_cuts": sheet_design_cuts,
@@ -963,13 +1013,14 @@ def compute_original_cut_length(orig_dir: Path) -> float:
 # ---------------------------------------------------------------------------
 # Stage 4: 2D Visual Previews
 # ---------------------------------------------------------------------------
-def render_unwrapped_comparison(design_title: str, pos_faces: dict, neg_faces: dict, out_path: Path):
-    scale = 11.0
+def render_unwrapped_comparison(design_title: str, pos_faces: dict, neg_faces: dict, pos_caps: list, neg_caps: list, out_path: Path):
+    scale = 10.5
     gap_x = 12.2
+    total_h_in = FACE_SLANT_H_IN + CAP_SLANT_H_IN + 1.0
     panel_w = int(6 * gap_x * scale)
     margin_x, margin_y, mid_gap = 40, 70, 70
     W = margin_x * 2 + panel_w * 2 + mid_gap
-    H = margin_y * 2 + int(FACE_SLANT_H_IN * scale)
+    H = margin_y * 2 + int(total_h_in * scale)
 
     img = Image.new("RGB", (W, H), (18, 20, 26))
     draw = ImageDraw.Draw(img)
@@ -978,21 +1029,22 @@ def render_unwrapped_comparison(design_title: str, pos_faces: dict, neg_faces: d
         r, g, b = colorsys.hsv_to_rgb((v_frac * 0.95) % 1.0, 0.85, 1.0)
         return (int(r * 255), int(g * 255), int(b * 255))
 
-    def draw_obelisk_set(faces_dict: dict, x_start: int, title: str):
+    def draw_obelisk_set(faces_dict: dict, caps_list: list, x_start: int, title: str):
         draw.text((x_start + 10, 18), title, fill=(245, 245, 250))
         for fnum in range(1, 7):
             cx_in = (fnum - 0.5) * gap_x
-            draw.text((x_start + cx_in * scale - 20, 44), f"Face {fnum}", fill=(170, 180, 200))
+            draw.text((x_start + cx_in * scale - 28, 44), f"Face/Cap {fnum}", fill=(170, 180, 200))
 
             def to_px(u, v):
-                return (x_start + (cx_in + u) * scale, margin_y + (FACE_SLANT_H_IN - v) * scale)
+                return (x_start + (cx_in + u) * scale, margin_y + (total_h_in - v) * scale)
 
+            # 1. Draw shaft pieces (v in 0..89.39)
             for item in faces_dict[fnum]:
                 ep = item["piece"]
                 outer_px = [to_px(x, y) for x, y in ep.canon_outer.exterior.coords]
                 draw.polygon(outer_px, fill=(214, 178, 128), outline=(140, 100, 60))
                 for cut in item["canon_design_cuts"]:
-                    col = rainbow_rgb(cut.centroid.y / FACE_SLANT_H_IN)
+                    col = rainbow_rgb(cut.centroid.y / total_h_in)
                     draw.polygon([to_px(x, y) for x, y in cut.exterior.coords], fill=col, outline=(255, 255, 255))
                     for ring in cut.interiors:
                         draw.polygon([to_px(x, y) for x, y in ring.coords], fill=(214, 178, 128), outline=(120, 85, 50))
@@ -1000,9 +1052,25 @@ def render_unwrapped_comparison(design_title: str, pos_faces: dict, neg_faces: d
                     draw.polygon([to_px(x, y) for x, y in sl.exterior.coords], fill=(255, 60, 220))
                 draw.line(outer_px, fill=(90, 60, 35), width=2)
 
+            # 2. Draw matching Cap Triangle `fnum` directly on top of Shaft Face `fnum`!
+            cap = caps_list[fnum - 1]
+            v_off = FACE_SLANT_H_IN + 0.6
+            c_outer_px = [to_px(x, y + v_off) for x, y in cap["canon_outer"].exterior.coords]
+            draw.polygon(c_outer_px, fill=(214, 178, 128), outline=(140, 100, 60))
+            for cut in cap["canon_design_cuts"]:
+                col = rainbow_rgb((cut.centroid.y + v_off) / total_h_in)
+                draw.polygon([to_px(x, y + v_off) for x, y in cut.exterior.coords], fill=col, outline=(255, 255, 255))
+                for ring in cut.interiors:
+                    draw.polygon([to_px(x, y + v_off) for x, y in ring.coords], fill=(214, 178, 128), outline=(120, 85, 50))
+            # Apex circle + slots
+            draw.polygon([to_px(x, y + v_off) for x, y in cap["canon_apex_circle"].exterior.coords], fill=(255, 60, 220))
+            for sl in cap["canon_slots"]:
+                draw.polygon([to_px(x, y + v_off) for x, y in sl.exterior.coords], fill=(255, 60, 220))
+            draw.line(c_outer_px, fill=(90, 60, 35), width=2)
+
     safe_title = design_title.encode("ascii", "ignore").decode("ascii")
-    draw_obelisk_set(pos_faces, margin_x, f"{safe_title} | POSITIVE - Solid Wood Emblem / Glowing Open Background")
-    draw_obelisk_set(neg_faces, margin_x + panel_w + mid_gap, f"{safe_title} | NEGATIVE - Glowing Cutout Emblem / Solid Wood Panels")
+    draw_obelisk_set(pos_faces, pos_caps, margin_x, f"{safe_title} | POSITIVE - Solid Wood Swirl / Glowing Open Background")
+    draw_obelisk_set(neg_faces, neg_caps, margin_x + panel_w + mid_gap, f"{safe_title} | NEGATIVE - Glowing Cutout Swirl / Solid Wood Panels")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     img.save(out_path)
 
@@ -1401,6 +1469,7 @@ def main():
         print(f"   Emblem bounds: {emblem_w:.2f}\" W x {emblem_h:.2f}\" H (v = {eb[1]:.1f}\"..{eb[3]:.1f}\", mode={dcfg.get('wrapMode', '6-face')})")
 
         variants_data = {}
+        variants_caps = {}
         variant_stats = {}
         for variant in ["positive", "negative"]:
             v_faces = {}
@@ -1423,7 +1492,8 @@ def main():
                 sheet_contact_items.append((f"Part {face_num} ({'3-piece' if face_num % 2 else '2-piece'})", outers, inners, slots))
 
             # Build & export polarity-matched pyramidion top cap triangles right into cut-files/<id>/<variant>/
-            variant_caps = build_variant_cap_pieces(cap_pieces, variant, dcfg)
+            variant_caps = build_variant_cap_pieces(cap_pieces, emblem, variant, dcfg)
+            variants_caps[variant] = variant_caps
             vcap_outers = [c["sheet_outer"] for c in variant_caps]
             vcap_inners = [cut for c in variant_caps for cut in c["sheet_design_cuts"]]
             vcap_slots = [s for c in variant_caps for s in c["sheet_slots"]] + [c["sheet_apex_circle"] for c in variant_caps]
@@ -1448,7 +1518,7 @@ def main():
             }
 
         unwrapped_rel = f"previews/{did}-unwrapped-comparison.png"
-        render_unwrapped_comparison(dcfg["name"], variants_data["positive"], variants_data["negative"], root / unwrapped_rel)
+        render_unwrapped_comparison(dcfg["name"], variants_data["positive"], variants_data["negative"], variants_caps["positive"], variants_caps["negative"], root / unwrapped_rel)
 
         manifest_designs.append({
             "id": did,

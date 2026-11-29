@@ -8,8 +8,8 @@
       "description": "Artfully sculpted 360°+ seamless woodblock wrap: soaring upper back wave, cascading lower plume, thickened detail lines, and curved filleted supports (zero fragile fingers).",
       "svg": "assets/swirl-360.svg",
       "wrapMode": "6-face",
-      "widthIn": 78.09,
-      "vCenterIn": 44.82,
+      "widthIn": 78.08,
+      "vCenterIn": 50.24,
       "xOffsetIn": -4.36,
       "centerFace": 5,
       "rotationDeg": 0.0,
@@ -20,7 +20,7 @@
       "minWoodIn": 0.26,
       "negWoodThickenIn": 0.08,
       "artisticBridges": true,
-      "topCapStyle": "swirl"
+      "topCapStyle": "continuous"
     },
     {
       "id": "swirl-raw",

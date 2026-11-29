@@ -1,5 +1,5 @@
 {
-  "buildId": "1795985602",
+  "buildId": "1795986049",
   "woodThicknessIn": 0.25,
   "obeliskHeightIn": 100.21,
   "originalCutLengthIn": 21779.8,
@@ -12,22 +12,22 @@
       "svg": "assets/swirl-360.svg",
       "wrapMode": "6-face",
       "centerFace": 5,
-      "emblemWidthIn": 78.09,
-      "emblemHeightIn": 84.46,
+      "emblemWidthIn": 78.08,
+      "emblemHeightIn": 95.3,
       "vMinIn": 2.6,
-      "vMaxIn": 87.1,
+      "vMaxIn": 97.9,
       "unwrappedPreview": "previews/swirl-unwrapped-comparison.png",
       "variants": {
         "positive": {
           "glb": "models/swirl-positive.glb",
           "stl": "models/swirl-positive.stl",
-          "woodTriangles": 239768,
+          "woodTriangles": 217704,
           "bboxIn": [
             18.96,
             21.88,
             100.22
           ],
-          "cutLengthIn": 4424.5,
+          "cutLengthIn": 4426.8,
           "savingsPct": 79.7,
           "cutSheetPreview": "previews/swirl-cut-sheets-positive.png",
           "cutDir": "cut-files/swirl/positive"
@@ -35,14 +35,14 @@
         "negative": {
           "glb": "models/swirl-negative.glb",
           "stl": "models/swirl-negative.stl",
-          "woodTriangles": 300600,
+          "woodTriangles": 275632,
           "bboxIn": [
             18.96,
             21.88,
             100.22
           ],
-          "cutLengthIn": 3949.9,
-          "savingsPct": 81.9,
+          "cutLengthIn": 4015.2,
+          "savingsPct": 81.6,
           "cutSheetPreview": "previews/swirl-cut-sheets-negative.png",
           "cutDir": "cut-files/swirl/negative"
         }
