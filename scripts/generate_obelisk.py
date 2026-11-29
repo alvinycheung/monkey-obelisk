@@ -633,6 +633,121 @@ def enforce_single_connected_wood(
     return max(result.geoms, key=lambda g: g.area) if isinstance(result, MultiPolygon) else result
 
 
+def eval_cubic_2d(p0, p1, p2, p3, n: int = 40) -> np.ndarray:
+    t = np.linspace(0.0, 1.0, n)[:, None]
+    mt = 1.0 - t
+    p0, p1, p2, p3 = map(lambda p: np.asarray(p, dtype=float), (p0, p1, p2, p3))
+    return mt**3 * p0 + 3 * mt**2 * t * p1 + 3 * mt * t**2 * p2 + t**3 * p3
+
+
+def make_tapered_curve_poly(pts: np.ndarray, widths: np.ndarray) -> Polygon:
+    tangents = np.zeros_like(pts)
+    tangents[0] = pts[1] - pts[0]
+    tangents[-1] = pts[-1] - pts[-2]
+    tangents[1:-1] = pts[2:] - pts[:-2]
+    tangents /= np.maximum(np.linalg.norm(tangents, axis=1, keepdims=True), 1e-9)
+    normals = np.column_stack([-tangents[:, 1], tangents[:, 0]])
+    hw_arr = (widths * 0.5)[:, None]
+    ring = np.vstack([pts + normals * hw_arr, (pts - normals * hw_arr)[::-1]])
+    poly = make_valid(Polygon(ring))
+    return max(poly.geoms, key=lambda g: g.area) if isinstance(poly, MultiPolygon) else poly
+
+
+def build_cap_swirl_motif(v_top_win: float) -> Polygon:
+    """
+    Sculpt a flowing calligraphic S-flame & wave-vortex motif inside a pyramidion cap
+    triangle's canonical window (base ~4.8" at v=0.75", narrowing to ~1.3" at v=v_top_win).
+    Designed to read organically in BOTH Positive (solid wood swirl inside open glowing cap)
+    and Negative (glowing rainbow swirl flame cut out of a mostly solid birch-wood cap!).
+    """
+    # Scale vertical coordinates cleanly to fit the exact window height [0.65, v_top_win]
+    y0 = 0.65
+    yh = v_top_win - y0
+
+    def pt(u_in: float, frac_y: float) -> tuple[float, float]:
+        return (u_in, y0 + frac_y * yh)
+
+    # 1. Primary rising S-swirl flame sweeping from lower-left across center up to a curled apex tip
+    p_main_1 = eval_cubic_2d(pt(-2.35, -0.04), pt(-1.65, 0.24), pt(1.45, 0.22), pt(0.95, 0.54), 40)
+    p_main_2 = eval_cubic_2d(pt(0.95, 0.54), pt(0.55, 0.78), pt(-0.65, 0.80), pt(0.08, 0.98), 40)
+    pts_main = np.vstack([p_main_1, p_main_2[1:]])
+    s_main = np.linspace(0.0, 1.0, len(pts_main))
+    # Bold flowing body swelling through the middle, tapering into the upper tip
+    w_main = 0.92 * (1.0 - 0.55 * s_main) + 0.42 * np.sin(s_main * math.pi)
+    main_flame = make_tapered_curve_poly(pts_main, w_main)
+
+    # 2. Companion counter-curl wave sweeping from lower-right up-left to cradle the primary S-flame
+    pts_sub = eval_cubic_2d(pt(2.20, -0.02), pt(1.55, 0.14), pt(-0.15, 0.12), pt(-0.95, 0.44), 36)
+    s_sub = np.linspace(0.0, 1.0, len(pts_sub))
+    w_sub = 0.62 * (1.0 - 0.52 * s_sub) + 0.25 * np.sin(s_sub * math.pi)
+    sub_curl = make_tapered_curve_poly(pts_sub, w_sub)
+
+    # 3. Upper-left rising crest wisp echoing the woodcut swirl curls
+    pts_wisp = eval_cubic_2d(pt(-1.35, 0.48), pt(-0.75, 0.62), pt(-0.18, 0.68), pt(-0.52, 0.86), 28)
+    s_wisp = np.linspace(0.0, 1.0, len(pts_wisp))
+    w_wisp = 0.48 * np.sin(s_wisp * math.pi) + 0.20 * (1.0 - 0.5 * s_wisp)
+    wisp_curl = make_tapered_curve_poly(pts_wisp, w_wisp)
+
+    motif = make_valid(unary_union([main_flame, sub_curl, wisp_curl]))
+    # Smooth corners slightly for clean laser cutting
+    return make_valid(motif.buffer(0.04, join_style=1).buffer(-0.04, join_style=1))
+
+
+def build_variant_cap_pieces(cap_pieces: list[dict], variant: str, cfg: dict) -> list[dict]:
+    """
+    Build polarity-matched pyramidion cap triangles for a design:
+      - topCapStyle == 'open'  : clean open-window triangles (same for Positive & Negative)
+      - topCapStyle == 'swirl' :
+          * Positive -> open glowing triangle with solid wood S-flame swirl anchored to frame
+          * Negative -> mostly solid wood triangle with glowing rainbow S-flame swirl cutouts!
+    """
+    style = cfg.get("topCapStyle", "swirl")
+    bridge_w = float(cfg.get("bridgeWidthIn", 0.28))
+    min_wood_in = float(cfg.get("minWoodIn", 0.24))
+    artistic_bridges = bool(cfg.get("artisticBridges", True))
+
+    built_caps = []
+    for cap in cap_pieces:
+        outer = cap["canon_outer"]
+        window = cap["canon_window"]
+        frame = outer.difference(window)
+        R_inv, t_inv = inv_rigid(cap["R_s2c"], cap["t_s2c"])
+
+        if style == "open":
+            canon_design_cuts = [window]
+            wood_no_slots = frame
+        else:
+            v_top_win = window.bounds[3]
+            motif = build_cap_swirl_motif(v_top_win)
+            if variant == "positive":
+                # Solid wood swirl anchored into frame inside the glowing open window
+                raw_wood = frame.union(motif.intersection(window))
+                wood_no_slots = enforce_single_connected_wood(raw_wood, frame, outer, False, bridge_w, min_wood_in, artistic_bridges)
+            else:
+                # Mostly solid birch wood cap with glowing swirl flames cut cleanly inside the window!
+                # Keep clean margin (0.18") inside window boundary so solid frame stays thick & strong!
+                inner_safe = window.buffer(-0.14, join_style=2)
+                neg_motif = make_valid(motif.intersection(inner_safe))
+                # Slightly shrink cutout strokes so remaining wood ribs between flames are extra sturdy (>= 0.30")
+                neg_motif = make_valid(neg_motif.buffer(-0.04, join_style=1))
+                wood_no_slots = enforce_single_connected_wood(outer.difference(neg_motif), frame, outer, True, bridge_w, min_wood_in, artistic_bridges)
+            canon_design_cuts = [Polygon(ring) for ring in wood_no_slots.interiors]
+
+        sheet_design_cuts = [apply_rigid_geom(c, R_inv, t_inv) for c in canon_design_cuts]
+        all_holes = unary_union(canon_design_cuts + [cap["canon_apex_circle"], *cap["canon_slots"]])
+        canon_wood_full = make_valid(outer.difference(all_holes))
+        if isinstance(canon_wood_full, MultiPolygon):
+            canon_wood_full = max(canon_wood_full.geoms, key=lambda g: g.area)
+
+        built_caps.append({
+            **cap,
+            "canon_wood_full": canon_wood_full,
+            "canon_design_cuts": canon_design_cuts,
+            "sheet_design_cuts": sheet_design_cuts,
+        })
+    return built_caps
+
+
 def build_variant_piece(ep: ExtractedPiece, emblem_face, variant: str, cfg: dict) -> dict:
     frame_margin = float(cfg.get("frameMarginIn", DEFAULT_FRAME_MARGIN_IN))
     bridge_w = float(cfg.get("bridgeWidthIn", 0.24))
@@ -1134,10 +1249,7 @@ def build_3d_models(
         n_cap /= np.linalg.norm(n_cap)
         P_cap0 = R_APOTHEM_TOP * n_rad + H_SHAFT_IN * z_hat
 
-        cap_holes = unary_union([cap["canon_window"], cap["canon_apex_circle"], *cap["canon_slots"]])
-        cap_wood = make_valid(cap["canon_outer"].difference(cap_holes))
-        if isinstance(cap_wood, MultiPolygon):
-            cap_wood = max(cap_wood.geoms, key=lambda g: g.area)
+        cap_wood = cap["canon_wood_full"]
         uvw, f_idx = extrude_polygon_2d(cap_wood, thickness_in)
         wood_meshes_in.append(trimesh.Trimesh(vertices=map_uvw_to_obelisk_3d(uvw, P_cap0, t_u, t_v_cap, n_cap), faces=f_idx, process=False))
 
@@ -1310,13 +1422,23 @@ def main():
                 export_sheet_pdf(base_out / "pdf" / f"part-{face_num}.pdf", outers, inners, slots)
                 sheet_contact_items.append((f"Part {face_num} ({'3-piece' if face_num % 2 else '2-piece'})", outers, inners, slots))
 
+            # Build & export polarity-matched pyramidion top cap triangles right into cut-files/<id>/<variant>/
+            variant_caps = build_variant_cap_pieces(cap_pieces, variant, dcfg)
+            vcap_outers = [c["sheet_outer"] for c in variant_caps]
+            vcap_inners = [cut for c in variant_caps for cut in c["sheet_design_cuts"]]
+            vcap_slots = [s for c in variant_caps for s in c["sheet_slots"]] + [c["sheet_apex_circle"] for c in variant_caps]
+            base_out = cut_dir / did / variant
+            export_sheet_svg(base_out / "svg" / "top-cap.svg", vcap_outers, vcap_inners, vcap_slots)
+            export_sheet_dxf(base_out / "dxf" / "top-cap.dxf", vcap_outers, vcap_inners, vcap_slots)
+            export_sheet_pdf(base_out / "pdf" / "top-cap.pdf", vcap_outers, vcap_inners, vcap_slots)
+
             savings_pct = (1.0 - total_cut_len / orig_cut_len) * 100.0
-            print(f"   {variant.upper()}: 15/15 pieces 1-piece connected | cut={total_cut_len:.0f}\" ({savings_pct:.1f}% savings)")
+            print(f"   {variant.upper()}: 15/15 shaft + 6/6 cap pieces 1-piece connected | cut={total_cut_len:.0f}\" ({savings_pct:.1f}% savings)")
             contact_rel = f"previews/{did}-cut-sheets-{variant}.png"
             render_sheet_contact(f"{dcfg['name']} - {variant.upper()}", sheet_contact_items, root / contact_rel)
             variants_data[variant] = v_faces
 
-            model_info = build_3d_models(did, variant, v_faces, cap_pieces, bottom_plates, thickness_in, models_dir, birch_img, rainbow_img)
+            model_info = build_3d_models(did, variant, v_faces, variant_caps, bottom_plates, thickness_in, models_dir, birch_img, rainbow_img)
             variant_stats[variant] = {
                 **model_info,
                 "cutLengthIn": round(total_cut_len, 1),

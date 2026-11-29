@@ -19,7 +19,8 @@
       "minCutoutIn": 0.10,
       "minWoodIn": 0.26,
       "negWoodThickenIn": 0.08,
-      "artisticBridges": true
+      "artisticBridges": true,
+      "topCapStyle": "swirl"
     },
     {
       "id": "swirl-raw",
@@ -38,7 +39,8 @@
       "minCutoutIn": 0.08,
       "minWoodIn": 0.16,
       "negWoodThickenIn": 0.0,
-      "artisticBridges": false
+      "artisticBridges": false,
+      "topCapStyle": "open"
     }
   ]
 }

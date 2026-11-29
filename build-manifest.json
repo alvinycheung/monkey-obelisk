@@ -1,5 +1,5 @@
 {
-  "buildId": "1795984393",
+  "buildId": "1795985602",
   "woodThicknessIn": 0.25,
   "obeliskHeightIn": 100.21,
   "originalCutLengthIn": 21779.8,
@@ -21,7 +21,7 @@
         "positive": {
           "glb": "models/swirl-positive.glb",
           "stl": "models/swirl-positive.stl",
-          "woodTriangles": 204424,
+          "woodTriangles": 239768,
           "bboxIn": [
             18.96,
             21.88,
@@ -35,7 +35,7 @@
         "negative": {
           "glb": "models/swirl-negative.glb",
           "stl": "models/swirl-negative.stl",
-          "woodTriangles": 262440,
+          "woodTriangles": 300600,
           "bboxIn": [
             18.96,
             21.88,

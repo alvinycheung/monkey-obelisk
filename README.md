@@ -170,8 +170,7 @@ All sheets in `cut-files/` are at exact **1:1 scale on a 48" × 36" bed** (SVG f
 ### Materials Needed (Per Obelisk)
 
 - **Wood (`48" × 36"` plywood sheets):**
-  - 6 sheets for `part-1` through `part-6` (choose either `cut-files/swirl/positive/` or `cut-files/swirl/negative/`)
-  - 1 sheet for `cut-files/shared/top-cap` (6 open-window pyramidion triangles)
+  - 6 sheets for `part-1` through `part-6` + 1 sheet for the polarity-matched swirled `top-cap` (choose either `cut-files/swirl/positive/` or `cut-files/swirl/negative/`; a plain open-window cap is also available in `cut-files/shared/top-cap`)
   - 1 sheet for `cut-files/shared/bottom` (2 hexagonal base/baffle plates)
 - **Diffuser Paper (`48" × 36"` translucent vellum, heavy shoji/rice paper, or Tyvek):**
   - 3× `2-part-paper` sets (`cut-files/shared/paper/` — for even Faces 2, 4, 6)
