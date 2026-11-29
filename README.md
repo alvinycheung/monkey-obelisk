@@ -22,11 +22,13 @@ Orbit the assembled 8 ft 4 in obelisk in real time, compare **Positive** vs. **N
 ### 2. Laser-Ready 48" × 36" Cut Files — Positive & Negative (`cut-files/`)
 Every panel keeps the original obelisk's outer edges, staggered brick-like horizontal seams, and `0.177" × 0.053"` zip-tie slots while stripping out the slow Japanese asanoha lattice (**~80% faster laser cutting**). Every single piece is automatically verified as **1-piece structurally connected** with thickened woodcut lines and curved filleted supports so fragile fingers don't snap off during handling or transport.
 
+<!-- AUTO:DESIGN_PREVIEWS:START -->
 ![Unwrapped 6-Face Positive vs Negative Comparison](previews/swirl-unwrapped-comparison.png)
 
 | Positive 48" × 36" Sheets (Solid Wood Emblem · Glowing Open Windows) | Negative 48" × 36" Sheets (Glowing Cutout Emblem · Solid Wood Panels) |
 | --- | --- |
 | ![Positive 48x36 Laser Cut Sheets](previews/swirl-cut-sheets-positive.png) | ![Negative 48x36 Laser Cut Sheets](previews/swirl-cut-sheets-negative.png) |
+<!-- AUTO:DESIGN_PREVIEWS:END -->
 
 ### 3. True-Scale 3D Models (`models/`)
 - **`.glb` (glTF 2.0):** Opens directly in **Windows 3D Viewer**, **macOS Quick Look**, **Blender**, or Three.js — includes birch wood texture, backlit rainbow emissive diffuser paper, and an animated internal LED core.
@@ -151,11 +153,15 @@ Everything (laser cut SVGs/DXFs/PDFs, 3D GLB/STL models, and the 3D viewer) is d
 
 ### Cut-Time Savings vs. Original Japanese Lattice
 
-| Variant | What Stays Wood | What Glows (Cut Out) | Total Shaft Cut Path | Savings vs. Original |
-| --- | --- | --- | --- | --- |
-| **Original Om + Lattice (`original/`)** | Frame + Om + asanoha web | Thousands of lattice triangles | `21,780"` | — |
-| **Swirl Positive (`cut-files/swirl/positive/`)** | Frame + sculpted 360° woodcut swirl flowing continuously into `Cap 1`–`Cap 6` | Open glowing windows + giant tunnel + brushstroke slits | `4,429"` | **79.7% less cutting** |
-| **Swirl Negative (`cut-files/swirl/negative/`)** | Frame + shaft panels + mostly-wood `Cap 1`–`Cap 6` + bridged tunnel & ribs | Sculpted 360° glowing woodcut swirl rising into the apex | `4,023"` | **81.5% less cutting** |
+<!-- AUTO:CUT_SAVINGS_TABLE:START -->
+| Design / Variant | Layout & Style | Total Shaft Cut Path | Savings vs. Original |
+| --- | --- | --- | --- |
+| **Original Om + Lattice (`original/`)** | Frame + Om + asanoha geometric web | `21,780"` | — |
+| **Swirl 360° Sculpted & Reinforced — Positive (`cut-files/swirl/positive/`)** | Solid wood emblem · glowing open windows (`78.08" × 95.3"`, `6-face`) | `4,429"` | **79.7% less cutting** |
+| **Swirl 360° Sculpted & Reinforced — Negative (`cut-files/swirl/negative/`)** | Glowing cutout emblem · solid wood panels (`78.08" × 95.3"`, `6-face`) | `4,023"` | **81.5% less cutting** |
+| **Swirl (Original Raw Overlap) — Positive (`cut-files/swirl-raw/positive/`)** | Solid wood emblem · glowing open windows (`60.0" × 83.96"`, `6-face`) | `4,037"` | **81.5% less cutting** |
+| **Swirl (Original Raw Overlap) — Negative (`cut-files/swirl-raw/negative/`)** | Glowing cutout emblem · solid wood panels (`60.0" × 83.96"`, `6-face`) | `3,388"` | **84.4% less cutting** |
+<!-- AUTO:CUT_SAVINGS_TABLE:END -->
 
 ---
 
@@ -215,6 +221,9 @@ monkey-obelisk/
 │   └── shared/                     # Open-window top cap, hexagonal base plates, & paper templates
 ├── models/                         # Assembled 3D .glb (rainbow backlit) & .stl meshes
 ├── previews/                       # 3D viewer renders, unwrapped comparisons, & cut-sheet contact sheets
+├── .agents/skills/update-readme/   # Reusable agent skill & script to refresh 3D screenshots + sync README
+├── tests/
+│   └── test_update_readme.py       # Unit, fault-injection, integration, & E2E tests for update-readme
 └── viewer/
     └── index.html                  # Interactive Three.js 3D rainbow-LED viewer
 ```
