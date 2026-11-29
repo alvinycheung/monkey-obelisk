@@ -470,9 +470,24 @@
           designSelect.appendChild(opt);
         }
 
-        const urlParam = new URLSearchParams(window.location.search).get("design");
-        const targetId = (keepSelection && activeDesignId) || urlParam || manifest.defaultDesign || manifest.designs[0].id;
+        const qs = new URLSearchParams(window.location.search);
+        if (!keepSelection) {
+          if (qs.get("variant")) currentVariant = qs.get("variant");
+          if (qs.get("env")) setEnv(qs.get("env"));
+          if (qs.get("orbit") !== null) {
+            orbitSpeed = parseFloat(qs.get("orbit"));
+            document.getElementById("sl-orbit").value = orbitSpeed;
+            document.getElementById("val-orbit").textContent = orbitSpeed.toFixed(2);
+          }
+          if (qs.get("split") !== null) {
+            splitAmount = parseFloat(qs.get("split"));
+            document.getElementById("sl-split").value = splitAmount;
+            document.getElementById("val-split").textContent = `${Math.round(splitAmount * 100)}%`;
+          }
+        }
+        const targetId = (keepSelection && activeDesignId) || qs.get("design") || manifest.defaultDesign || manifest.designs[0].id;
         await loadDesign(targetId);
+        if (!keepSelection && qs.get("cam")) setCameraPreset(qs.get("cam"));
       } catch (err) {
         console.error(err);
         statusTitle.textContent = "Serve this folder over local HTTP";
@@ -514,10 +529,11 @@
     }
 
     function applySplit() {
+      // Fan out Wood Shell (front), Glued Paper Diffuser (middle), and LED Core (back) cleanly
       for (const key of ["positive", "negative"]) {
         const p = layerParts[key];
-        if (p.paper) p.paper.position.y = splitAmount * 0.45;
-        if (p.led) p.led.position.y = splitAmount * 0.90;
+        if (p.paper) p.paper.position.set(0, 0, -splitAmount * 0.85);
+        if (p.led) p.led.position.set(0, 0, -splitAmount * 1.60);
       }
     }
 

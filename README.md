@@ -1,12 +1,134 @@
-# Monkey Obelisk — Hexagonal LED Obelisk v2
+# Monkey Obelisk
 
-Open-source, laser-cuttable **8 ft 4 in** hexagonal obelisk designed for zip-tie assembly, glued translucent paper light diffusion, and internal rainbow-fading LEDs.
+An open-source, laser-cuttable **8 ft 4 in** hexagonal LED obelisk built from birch plywood, zip ties, glued translucent diffuser paper, and internal rainbow-fading LEDs.
 
-![3D Interactive Rainbow LED Preview — Positive vs Negative](previews/3d-viewer-render.png)
+Everything in this repo is ready to **cut immediately** (48" × 36" laser sheets in SVG, DXF, and Illustrator-editable PDF) **or customize** with your own SVG artwork in ~6 seconds from a single config file (`designs.json`).
 
-This repository includes the original 15-sheet Adobe Illustrator framing archive (`original/`), preserves its exact structural framing, staggered panel seams, zip-tie slot geometry, and paper diffuser sizing, strips out the time-consuming Japanese asanoha lattice, and wraps the sculpted 360°+ reinforced swirl emblem (`assets/swirl-360.svg`) seamlessly across all 6 faces in both **Positive** and **Negative** laser-cut variants — along with true-scale 3D models (`.glb`, `.stl`) and an interactive Three.js rainbow-LED 3D viewer.
+![Monkey Obelisk 3D Rainbow LED Viewer — Front View](previews/3d-viewer-render.png)
+
+---
+
+## What You Get When You Run This Repo
+
+### 1. Interactive 3D Rainbow-LED Web Viewer (`viewer/`)
+Orbit the assembled 8 ft 4 in obelisk in real time, compare **Positive** vs. **Negative** side-by-side, switch rainbow LED animations, inspect the sculpted 360° back wrap, and pull apart the physical layers (**birch wood shell → glued paper diffuser → internal LED core**).
+
+| Back 360° Sculpted Wrap (`?cam=back`) | Workshop Lighting + Layer Split (`?variant=positive&env=studio&split=0.85`) |
+| --- | --- |
+| ![Back 360° Sculpted Wrap](previews/3d-viewer-back-overlap.png) | ![Workshop Layer Split View](previews/3d-viewer-workshop-split.png) |
+
+### 2. Laser-Ready 48" × 36" Cut Files — Positive & Negative (`cut-files/`)
+Every panel keeps the original obelisk's outer edges, staggered brick-like horizontal seams, and `0.177" × 0.053"` zip-tie slots while stripping out the slow Japanese asanoha lattice (**~80% faster laser cutting**). Every single piece is automatically verified as **1-piece structurally connected** with thickened woodcut lines and curved filleted supports so fragile fingers don't snap off during handling or transport.
 
 ![Unwrapped 6-Face Positive vs Negative Comparison](previews/swirl-unwrapped-comparison.png)
+
+| Positive 48" × 36" Sheets (Solid Wood Emblem · Glowing Open Windows) | Negative 48" × 36" Sheets (Glowing Cutout Emblem · Solid Wood Panels) |
+| --- | --- |
+| ![Positive 48x36 Laser Cut Sheets](previews/swirl-cut-sheets-positive.png) | ![Negative 48x36 Laser Cut Sheets](previews/swirl-cut-sheets-negative.png) |
+
+### 3. True-Scale 3D Models (`models/`)
+- **`.glb` (glTF 2.0):** Opens directly in **Windows 3D Viewer**, **macOS Quick Look**, **Blender**, or Three.js — includes birch wood texture, backlit rainbow emissive diffuser paper, and an animated internal LED core.
+- **`.stl`:** Watertight millimeter mesh of the wood shell for CAD inspection or 3D-printing a tabletop scale miniature (e.g., scale to `10%` in your slicer for a ~10-inch desk model).
+
+---
+
+## Quick Start: Run the 3D Viewer on Your Computer
+
+You do **not** need to build anything to view the 3D obelisks or cut the laser sheets — all cut files and 3D models are already committed in the repo.
+
+### Step 1: Download the Repo
+
+**Option A — Using Git (Windows, macOS, Linux):**
+```bash
+git clone https://github.com/alvinycheung/monkey-obelisk.git
+cd monkey-obelisk
+```
+
+**Option B — No Git installed?**
+Click the green **Code** button on GitHub → **Download ZIP**, unzip it, and open a terminal inside the unzipped `monkey-obelisk` folder.
+
+---
+
+### Step 2: Launch the Interactive 3D Viewer
+
+Browsers block loading local `.glb` files directly via double-clicking (`file://`), so start a tiny local web server from the repo folder:
+
+#### Windows (PowerShell or Command Prompt)
+```powershell
+# If Python is installed from python.org / Microsoft Store:
+py -m http.server 8080
+
+# (Alternative if `py` isn't found:)
+python -m http.server 8080
+
+# (Alternative if you have Node.js instead of Python:)
+npx serve -l 8080 .
+```
+
+#### macOS & Linux (Terminal)
+```bash
+python3 -m http.server 8080
+```
+
+Then open your web browser and go to:
+
+> **http://localhost:8080/viewer/**
+
+*(Press `Ctrl + C` in the terminal window whenever you want to stop the server.)*
+
+---
+
+## Quick Start: Customize or Add Your Own SVG Design
+
+Everything (laser cut SVGs/DXFs/PDFs, 3D GLB/STL models, and the 3D viewer) is driven from **one file: [`designs.json`](designs.json)**.
+
+### 1. Install `uv` (one-time, automatically installs Python + all packages)
+
+- **Windows (PowerShell):**
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+  *(Close and reopen PowerShell after installing.)*
+- **macOS & Linux:**
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+
+### 2. Drop in an SVG & Edit `designs.json`
+
+1. Put any filled vector `.svg` file into `assets/` (for example `assets/my-design.svg`).
+2. Add a block to `designs.json` (choose `"wrapMode"`: `"6-face"` for a full 360°+ wrap, `"3-face-repeat"` for front & back, or `"1-face-repeat"` for every face):
+   ```json
+   {
+     "id": "my-design",
+     "name": "My Custom Obelisk",
+     "description": "Custom 360° wraparound design.",
+     "svg": "assets/my-design.svg",
+     "wrapMode": "6-face",
+     "widthIn": 60.0,
+     "vCenterIn": 44.7,
+     "centerFace": 5,
+     "frameMarginIn": 0.75,
+     "bridgeWidthIn": 0.30,
+     "minCutoutIn": 0.10,
+     "minWoodIn": 0.24,
+     "artisticBridges": true
+   }
+   ```
+3. Run the generator (takes ~6 seconds per design):
+   ```bash
+   # Build all designs in designs.json
+   uv run scripts/generate_obelisk.py
+
+   # Fast-rebuild just one design
+   uv run scripts/generate_obelisk.py --design swirl
+
+   # Custom plywood thickness for 3D models (default is 0.25" = 1/4")
+   uv run scripts/generate_obelisk.py --thickness 0.1875
+   ```
+4. Click **↻ Reload** in the top-left corner of the 3D viewer (`http://localhost:8080/viewer/`) — your new design appears in the **Design** dropdown immediately with cache-busted 3D models and updated cut stats.
+
+*(To tweak the custom 360° sculpted back-wrap curves on the default swirl design, edit `scripts/sculpt_swirl_360.py` and run `uv run scripts/sculpt_swirl_360.py` before running `generate_obelisk.py`.)*
 
 ---
 
@@ -20,161 +142,80 @@ This repository includes the original 15-sheet Adobe Illustrator framing archive
 | **Base Footprint (Regular Hexagon)** | 10.936" per side · 18.94" flat-to-flat · 21.87" vertex-to-vertex |
 | **Top of Shaft (Regular Hexagon)** | 6.693" per side · 11.59" flat-to-flat · 13.39" vertex-to-vertex |
 | **Laser Sheet Bed Size** | **48" × 36"** (exact 1:1 physical units across SVG, DXF, and PDF) |
-| **Recommended Sheet Stock** | 1/4" (6 mm) or 3/16" (5 mm) birch plywood (default 3D extrusion: `0.25"`) |
-| **Perimeter Border Margin** | `0.75"` solid wood frame around all cutouts |
+| **Recommended Plywood** | 1/4" (6 mm) or 3/16" (5 mm) birch plywood |
+| **Solid Perimeter Frame** | `0.75"` border around all cutouts |
 | **Zip-Tie Slots** | `0.177" × 0.053"` (4.5 mm × 1.35 mm) — 70 per 3-part face, 64 per 2-part face, 9 per cap triangle, 18 per hex base |
-| **Paper Diffuser Inset** | `~0.44"` from outer wood edge (glues cleanly onto the `0.75"` frame without covering zip-tie slots) |
+| **Paper Diffuser Inset** | `~0.44"` from outer wood edge (glues onto the `0.75"` frame without blocking zip-tie slots) |
 
-### Structural Architecture (Staggered Brick-Like Seams)
+### Cut-Time Savings vs. Original Japanese Lattice
 
-To fit an 8.3-foot obelisk onto standard 48" × 36" laser sheets without creating a weak horizontal hinge around the middle, the 6 shaft faces alternate between **3-piece** and **2-piece** cuts with angled diagonal seams:
-
-- **Odd Faces (`Part 1`, `Part 3`, `Part 5`) — 3 pieces each:** Bottom (~27.4"), Middle (~44.7"), Top (~21.1").
-- **Even Faces (`Part 2`, `Part 4`, `Part 6`) — 2 pieces each:** Lower (~45.6"), Upper (~45.6").
-- **Top Pyramidion Cap (`top-cap`):** 6 identical open-window triangles (`6.693"` base × `12.337"` slant height) with zip-tie slots along all three edges and a `0.556"` apex vent/rigging hole.
-- **Bottom Base / Internal Baffle (`bottom`):** 2 regular hexagons (`10.936"` side) with a `3.94"` center pass-through hole (for LED wiring/conduit/mast) and three `0.67"` stake/mounting holes.
-
----
-
-## Positive vs. Negative Variants & Cut-Time Savings
-
-Both variants scale `assets/emblem.svg` to **`60.0" wide × 84.0" tall`** (filling `v = 2.7"` to `86.7"` of the `89.39"` shaft) and wrap it seamlessly **360°+ across all 6 faces** — centered on Face 5 with the outer left & right curls wrapping all the way around to interlock on Face 2. Every cut piece is programmatically verified to be **1-piece structurally connected** (zero detached floating wood islands) with laser-safe minimums (`>= 0.08"` cutout width, `>= 0.16"` wood webs, `0.24"` stencil bridges where needed).
-
-| Variant | What Stays Wood | What Glows (Cut Out) | Total Shaft Cut Path | Savings vs. Original Lattice |
+| Variant | What Stays Wood | What Glows (Cut Out) | Total Shaft Cut Path | Savings vs. Original |
 | --- | --- | --- | --- | --- |
-| **Original Om + Lattice** | Frame + Om + asanoha web | Thousands of lattice triangles | `21,780"` | — |
-| **Positive (`cut-files/positive/`)** | Frame + monumental swirling emblem strokes | Background windows + giant central tunnel + brushstroke slits | `4,036"` | **81.5% less cutting** |
-| **Negative (`cut-files/negative/`)** | Frame + shaft panels + bridged tunnel center & woodcut ribs | Monumental swirling emblem woodcut strokes | `3,392"` | **84.4% less cutting** |
+| **Original Om + Lattice (`original/`)** | Frame + Om + asanoha web | Thousands of lattice triangles | `21,780"` | — |
+| **Swirl Positive (`cut-files/swirl/positive/`)** | Frame + sculpted 360° woodcut swirl & crown arches | Open glowing windows + giant tunnel + brushstroke slits | `4,425"` | **79.7% less cutting** |
+| **Swirl Negative (`cut-files/swirl/negative/`)** | Frame + shaft panels + bridged tunnel center & ribs | Sculpted 360° glowing woodcut swirl | `3,950"` | **81.9% less cutting** |
 
 ---
 
-## Repository Layout (Single Source of Truth)
+## Laser-Cutting & Physical Assembly Guide
 
-Everything is driven from **`designs.json`** via `scripts/generate_obelisk.py`. Both the laser cut files (`cut-files/<design-id>/`) and the live 3D viewer (`viewer/index.html`, via `build-manifest.json`) stay 100% in sync from that single config.
+### Laser Layer & Cut Order Convention
 
-```text
-v2/
-├── designs.json                    # Single source of truth: SVGs, wrap modes, scales, laser tolerances
-├── build-manifest.json             # Auto-generated metadata + cache-busted paths read by viewer/index.html
-├── README.md                       # This documentation & build guide
-├── assets/
-│   └── emblem.svg                  # Source vector SVGs (drop new SVGs here)
-├── original/                       # Unmodified 15 original .ai files from obelisk-cut-files.zip
-├── scripts/
-│   └── generate_obelisk.py         # Reproducible uv Python pipeline (laser cuts + 3D GLB/STL + previews)
-├── cut-files/
-│   ├── <design-id>/                # Per-design laser cut sheets (e.g., cut-files/swirl/)
-│   │   ├── positive/{svg,dxf,pdf}/ # 48"×36" sheets: solid wood emblem, glowing open windows
-│   │   └── negative/{svg,dxf,pdf}/ # 48"×36" sheets: glowing cutout emblem, solid wood panels
-│   └── shared/                     # Common parts shared across every design
-│       ├── top-cap.{svg,dxf,pdf}   # 6 clean open-window pyramidion cap triangles (no lattice)
-│       ├── bottom.{svg,dxf,pdf}    # 2 hexagonal base/baffle plates
-│       └── paper/                  # Paper diffuser templates (SVG/DXF/PDF converted from original .ai)
-├── models/
-│   ├── <design-id>-positive.glb    # 3D PBR model (birch wood + backlit rainbow diffuser + animated LED core)
-│   ├── <design-id>-negative.glb    # 3D PBR model (birch wood + backlit rainbow diffuser + animated LED core)
-│   ├── <design-id>-positive.stl    # Watertight wood mesh (mm) for CAD or scale 3D printing
-│   └── <design-id>-negative.stl    # Watertight wood mesh (mm) for CAD or scale 3D printing
-├── previews/
-│   ├── <design-id>-unwrapped-comparison.png
-│   ├── <design-id>-cut-sheets-positive.png
-│   └── <design-id>-cut-sheets-negative.png
-└── viewer/
-    └── index.html                  # Manifest-driven Three.js 3D viewer (auto-loads all designs + live Reload)
-```
+All sheets in `cut-files/` are at exact **1:1 scale on a 48" × 36" bed** (SVG for LightBurn/Inkscape, DXF for CAD/lasers, PDF for Adobe Illustrator). Set your laser cutter to cut internal paths **before** outer perimeters so wood pieces cannot shift:
 
----
+1. **Magenta (`#FF00FF` / `ZIP_TIE_HOLES`)** — Cut first: zip-tie slots & mounting holes.
+2. **Green (`#00CC00` / `INNER_CUT`)** — Cut second: emblem & open-window cutouts.
+3. **Red (`#FF0000` / `OUTER_CUT`)** — Cut last: outer panel perimeters.
 
-## Adding New Designs or Tweaking Existing Ones
-
-1. Drop a new `.svg` file into `assets/` (or edit an existing entry in **`designs.json`**).
-2. Add/update its entry in **`designs.json`** (supports `wrapMode`: `"6-face"` for 360°+ overlap, `"3-face-repeat"`, or `"1-face-repeat"`, plus `widthIn`, `vCenterIn`, `centerFace`, `rotationDeg`, `flipX`, `bridgeWidthIn`, etc.).
-3. Rebuild (takes ~6 seconds):
-   ```bash
-   # Rebuild all designs in designs.json
-   uv run scripts/generate_obelisk.py
-
-   # Or fast-rebuild just one design
-   uv run scripts/generate_obelisk.py --design swirl
-   ```
-4. Click **↻ Reload** in the top-left of the 3D viewer (`http://127.0.0.1:8080/viewer/`) — it automatically pulls the fresh `build-manifest.json`, switches designs via the dropdown, and cache-busts the updated `.glb` models.
-
----
-
-## Laser-Cutting Instructions
-
-All sheets in `cut-files/` are laid out at exact **1:1 scale on a 48" × 36" artboard**. Choose **either** `cut-files/positive/` **or** `cut-files/negative/` for the 6 shaft sheets, plus the shared cap, base, and paper sheets in `cut-files/shared/`.
-
-### Layer & Cut Order Convention
-
-Configure your laser cutter (LightBurn, Epilog, Boss, Universal, or Illustrator print driver) to cut internal paths **before** outer perimeters so pieces cannot shift:
-
-1. **Magenta (`#FF00FF` / layer `ZIP_TIE_HOLES`)** — Cut first: zip-tie slots & mounting holes.
-2. **Green (`#00CC00` / layer `INNER_CUT`)** — Cut second: emblem & open-window cutouts.
-3. **Red (`#FF0000` / layer `OUTER_CUT`)** — Cut last: outer panel perimeters.
-
-### Bill of Materials (Per Obelisk)
+### Materials Needed (Per Obelisk)
 
 - **Wood (`48" × 36"` plywood sheets):**
-  - 6 sheets for `part-1` through `part-6` (Positive or Negative)
-  - 1 sheet for `shared/top-cap` (6 triangles; fits in ~half a sheet)
-  - 1 sheet for `shared/bottom` (2 hexagonal plates)
-- **Diffuser Paper (`48" × 36"` translucent vellum, heavy rice paper, or Tyvek/shoji paper):**
-  - 3× `2-part-paper` sets (for Faces 2, 4, 6)
-  - 3× `3-part-paper-bottom` + `3-part-paper-middle-and-top` sets (for Faces 1, 3, 5)
-  - 6× trapezoids from `top-cap-paper` (sheet contains 16)
+  - 6 sheets for `part-1` through `part-6` (choose either `cut-files/swirl/positive/` or `cut-files/swirl/negative/`)
+  - 1 sheet for `cut-files/shared/top-cap` (6 open-window pyramidion triangles)
+  - 1 sheet for `cut-files/shared/bottom` (2 hexagonal base/baffle plates)
+- **Diffuser Paper (`48" × 36"` translucent vellum, heavy shoji/rice paper, or Tyvek):**
+  - 3× `2-part-paper` sets (`cut-files/shared/paper/` — for even Faces 2, 4, 6)
+  - 3× `3-part-paper-bottom` + `3-part-paper-middle-and-top` sets (for odd Faces 1, 3, 5)
+  - 6× trapezoids from `top-cap-paper`
 - **Hardware & Lighting:**
-  - ~250–300 heavy-duty 4"–6" zip ties (4 mm wide, fitting the `0.177" × 0.053"` slots)
-  - Wood glue or spray adhesive (for gluing diffuser paper to the interior side of each wood piece)
-  - Addressable RGB/RGBW LED strips (e.g., WS2812B / SK6812) mounted on a central core mast/PVC pipe through the `3.94"` base center hole, driven by WLED / microcontroller for rainbow fading.
+  - ~250–300 standard 4"–6" zip ties (4 mm wide)
+  - Wood glue or spray adhesive (for gluing paper behind the wood panels)
+  - Addressable RGB/RGBW LED strips (e.g., WS2812B / SK6812 + WLED controller) mounted on a central mast/PVC pipe passing through the `3.94"` base center hole
+
+### Step-by-Step Assembly
+
+1. **Label pieces** off the laser bed (`Face 1 bot/mid/top` through `Face 6 bot/top`). Odd faces (1, 3, 5) have 3 pieces and even faces (2, 4, 6) have 2 pieces — this staggers the horizontal seams like brickwork so the 8 ft tower locks rigid.
+2. **Glue diffuser paper to the back (interior) of each wood piece *before* zip-tying.** The paper templates are inset `~0.44"` from the outer wood edge so they overlap the `0.75"` solid wood border for strong glue contact without blocking any zip-tie slots.
+3. **Zip-tie each vertical face together** along its diagonal horizontal seams (tuck zip-tie heads inside).
+4. **Mount the LED mast** through the `3.94"` center hole in `bottom` (the second hexagon serves as an internal baffle or spare base).
+5. **Zip-tie all 6 faces around the hexagon** (`1 → 2 → 3 → 4 → 5 → 6 → 1`) and tie the bottom edges to the hexagonal base plate.
+6. **Attach the pyramidion cap:** Zip-tie the 6 `top-cap` triangles together (with `top-cap-paper` glued behind their windows) and tie their bases onto the top of Faces 1–6.
 
 ---
 
-## Physical Assembly Guide
+## Repository Structure
 
-1. **Dry-fit & label pieces** as they come off the laser bed (`Face 1 bot/mid/top` through `Face 6 bot/top`).
-2. **Glue diffuser paper to the back (interior face) of each wood piece** *before* zip-tying:
-   - Align each paper cutout centered on its matching wood piece. The paper is inset `~0.44"` from the outer wood edges so it overlaps the `0.75"` wood border for strong glue contact while leaving every zip-tie slot completely unobstructed.
-   - Glue the 6 `top-cap-paper` trapezoids onto the backs of the 6 `top-cap` triangles (below the `0.556"` apex circle).
-3. **Assemble each of the 6 vertical faces** by zip-tying the diagonal horizontal seams (`bot → mid → top` on odd faces; `bot → top` on even faces), keeping zip-tie heads tucked on the inside.
-4. **Mount the LED core & base:** Fasten the central LED mast/strip column through the `3.94"` center hole in `bottom` (use the second hexagon as an upper/mid internal baffle or spare base).
-5. **Join the 6 faces around the hexagonal base:** Zip-tie Faces `1 → 2 → 3 → 4 → 5 → 6 → 1` along their vertical seams and tie the bottom edges to the base hexagon. The staggered horizontal seams lock the hexagonal shaft rigid.
-6. **Attach the pyramidion cap:** Zip-tie the 6 `top-cap` triangles together along their slant edges and tie their bases to the top slots of Faces 1–6.
-
----
-
-## Viewing the 3D Rainbow-LED Obelisks
-
-### Interactive 3D Web Viewer (Recommended)
-
-Because browsers block loading local `.glb` files over `file://`, start a local static server from the repository root:
-
-```bash
-python3 -m http.server 8080
-```
-
-Then open **http://localhost:8080/viewer/** in your browser:
-- Compare **Positive** and **Negative** side-by-side or individually.
-- Switch between live animated rainbow LED patterns (**Rainbow Wave**, **Spiral Flow**, **Spectrum Fade**, **Aurora Pulse**), adjust brightness & speed, and switch between **Night**, **Dusk**, and **Workshop** lighting.
-- Drag the **Layer Split** slider to inspect the wood shell, glued paper diffuser layer, and internal LED core separately.
-
-### Standalone 3D Files
-
-- **macOS Quick Look / Blender / Three.js:** Open `models/obelisk-positive.glb` or `models/obelisk-negative.glb` directly (scale: 1 unit = 1 meter, Y-up, with birch wood texture, backlit rainbow emissive paper diffuser, and animated internal LED core).
-- **CAD / 3D Printing a Scale Miniature:** Open `models/obelisk-positive.stl` or `models/obelisk-negative.stl` (units: millimeters, Z-up; scale to e.g. `10%` in your slicer for a ~10-inch tabletop test print).
-
----
-
-## Regenerating Cut Files & 3D Models
-
-All outputs are deterministically generated from `original/*.ai` and `assets/emblem.svg` via `uv`:
-
-```bash
-# Default 0.25" (1/4") plywood thickness for 3D models
-uv run scripts/generate_obelisk.py
-
-# Custom plywood thickness (e.g. 0.1875" for 3/16" or 0.125" for 1/8")
-uv run scripts/generate_obelisk.py --thickness 0.1875
+```text
+monkey-obelisk/
+├── designs.json                    # Single source of truth for all designs & laser parameters
+├── build-manifest.json             # Auto-generated metadata read by viewer/index.html
+├── README.md                       # This guide
+├── LICENSE                         # MIT License
+├── assets/
+│   ├── swirl-360.svg               # Sculpted 360°+ reinforced swirl master SVG (default)
+│   └── emblem.svg                  # Original source emblem SVG
+├── original/                       # Unmodified 15 original .ai framing & paper templates
+├── scripts/
+│   ├── generate_obelisk.py         # Main uv pipeline (laser cuts + 3D GLB/STL + previews)
+│   └── sculpt_swirl_360.py         # Generates sculpted seamless back-wrap swirl-360.svg
+├── cut-files/
+│   ├── swirl/                      # Default sculpted & reinforced design (positive & negative)
+│   ├── swirl-raw/                  # Baseline un-sculpted overlap comparison
+│   └── shared/                     # Open-window top cap, hexagonal base plates, & paper templates
+├── models/                         # Assembled 3D .glb (rainbow backlit) & .stl meshes
+├── previews/                       # 3D viewer renders, unwrapped comparisons, & cut-sheet contact sheets
+└── viewer/
+    └── index.html                  # Interactive Three.js 3D rainbow-LED viewer
 ```
 
 ---
@@ -182,4 +223,3 @@ uv run scripts/generate_obelisk.py --thickness 0.1875
 ## License
 
 Released under the [MIT License](LICENSE).
-
