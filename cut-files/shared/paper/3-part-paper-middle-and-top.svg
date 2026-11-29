@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="48.0in" height="36.0in" viewBox="0 0 48.0 36.0">
+  <!-- Laser Cut Layer Convention: Cut MAGENTA & GREEN first, RED outer perimeter last -->
+  <g id="ZIP_TIE_HOLES" fill="none" stroke="#FF00FF" stroke-width="0.002">
+  </g>
+  <g id="INNER_CUT" fill="none" stroke="#00CC00" stroke-width="0.002">
+  </g>
+  <g id="OUTER_CUT" fill="none" stroke="#FF0000" stroke-width="0.002">
+    <path d="M 20.0347,25.2317 L 1.4375,25.6762 L 1.4236,31.5234 L 21.4792,32.0234 L 20.0347,25.2317 Z"/>
+    <path d="M 46.5486,24.5651 L 20.0903,25.2040 L 21.9859,34.0758 L 46.5764,34.6623 L 46.5486,24.5651 Z"/>
+    <path d="M 26.5208,18.0787 L 27.9653,24.8703 L 46.5625,24.4259 L 46.5764,18.5787 L 26.5208,18.0787 Z"/>
+    <path d="M 1.4236,15.4398 L 1.4514,25.5370 L 27.9097,24.8981 L 26.0141,16.0262 L 1.4236,15.4398 Z"/>
+  </g>
+</svg>

@@ -1,0 +1,95 @@
+{
+  "buildId": "1795984393",
+  "woodThicknessIn": 0.25,
+  "obeliskHeightIn": 100.21,
+  "originalCutLengthIn": 21779.8,
+  "defaultDesign": "swirl",
+  "designs": [
+    {
+      "id": "swirl",
+      "name": "Swirl 360\u00b0 Sculpted & Reinforced",
+      "description": "Artfully sculpted 360\u00b0+ seamless woodblock wrap: soaring upper back wave, cascading lower plume, thickened detail lines, and curved filleted supports (zero fragile fingers).",
+      "svg": "assets/swirl-360.svg",
+      "wrapMode": "6-face",
+      "centerFace": 5,
+      "emblemWidthIn": 78.09,
+      "emblemHeightIn": 84.46,
+      "vMinIn": 2.6,
+      "vMaxIn": 87.1,
+      "unwrappedPreview": "previews/swirl-unwrapped-comparison.png",
+      "variants": {
+        "positive": {
+          "glb": "models/swirl-positive.glb",
+          "stl": "models/swirl-positive.stl",
+          "woodTriangles": 204424,
+          "bboxIn": [
+            18.96,
+            21.88,
+            100.22
+          ],
+          "cutLengthIn": 4424.5,
+          "savingsPct": 79.7,
+          "cutSheetPreview": "previews/swirl-cut-sheets-positive.png",
+          "cutDir": "cut-files/swirl/positive"
+        },
+        "negative": {
+          "glb": "models/swirl-negative.glb",
+          "stl": "models/swirl-negative.stl",
+          "woodTriangles": 262440,
+          "bboxIn": [
+            18.96,
+            21.88,
+            100.22
+          ],
+          "cutLengthIn": 3949.9,
+          "savingsPct": 81.9,
+          "cutSheetPreview": "previews/swirl-cut-sheets-negative.png",
+          "cutDir": "cut-files/swirl/negative"
+        }
+      }
+    },
+    {
+      "id": "swirl-raw",
+      "name": "Swirl (Original Raw Overlap)",
+      "description": "Baseline un-sculpted 60\" x 84\" wrap directly from assets/emblem.svg for before/after comparison.",
+      "svg": "assets/emblem.svg",
+      "wrapMode": "6-face",
+      "centerFace": 5,
+      "emblemWidthIn": 60.0,
+      "emblemHeightIn": 83.96,
+      "vMinIn": 2.7,
+      "vMaxIn": 86.7,
+      "unwrappedPreview": "previews/swirl-raw-unwrapped-comparison.png",
+      "variants": {
+        "positive": {
+          "glb": "models/swirl-raw-positive.glb",
+          "stl": "models/swirl-raw-positive.stl",
+          "woodTriangles": 99816,
+          "bboxIn": [
+            18.96,
+            21.88,
+            100.22
+          ],
+          "cutLengthIn": 4037.2,
+          "savingsPct": 81.5,
+          "cutSheetPreview": "previews/swirl-raw-cut-sheets-positive.png",
+          "cutDir": "cut-files/swirl-raw/positive"
+        },
+        "negative": {
+          "glb": "models/swirl-raw-negative.glb",
+          "stl": "models/swirl-raw-negative.stl",
+          "woodTriangles": 100748,
+          "bboxIn": [
+            18.96,
+            21.88,
+            100.22
+          ],
+          "cutLengthIn": 3388.0,
+          "savingsPct": 84.4,
+          "cutSheetPreview": "previews/swirl-raw-cut-sheets-negative.png",
+          "cutDir": "cut-files/swirl-raw/negative"
+        }
+      }
+    }
+  ]
+}

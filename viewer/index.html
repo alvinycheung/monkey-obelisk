@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hexagonal LED Obelisk v2 — Interactive 3D Rainbow Viewer</title>
+  <style>
+    :root {
+      --bg: #07090f;
+      --panel: rgba(14, 18, 28, 0.84);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef2f8;
+      --muted: #9aa7bd;
+      --accent: #7c5cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    #canvas-wrap { position: fixed; inset: 0; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud-top {
+      position: fixed; top: 16px; left: 16px; z-index: 10;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 14px; padding: 14px 16px; width: 340px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .hud-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .hud-top h1 {
+      font-size: 16px; font-weight: 700; letter-spacing: 0.01em;
+      background: linear-gradient(90deg, #ff7eb3, #ffd166, #6ef3a5, #69c0ff, #c084fc);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .reload-btn {
+      appearance: none; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      border-radius: 8px; padding: 4px 9px; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    .reload-btn:hover { background: rgba(255,255,255,0.16); }
+    .hud-top p {
+      margin-top: 5px; font-size: 12px; color: var(--muted); line-height: 1.45;
+    }
+    .design-card {
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; gap: 12px; align-items: center;
+    }
+    .svg-thumb {
+      width: 58px; height: 58px; border-radius: 10px; flex-shrink: 0;
+      background: #fff; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; padding: 4px;
+    }
+    .svg-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .design-meta { font-size: 11px; color: var(--muted); line-height: 1.5; min-width: 0; }
+    .design-meta strong { color: var(--text); font-size: 12px; display: block; margin-bottom: 2px; }
+    .design-links {
+      margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .design-links a {
+      font-size: 10.5px; color: #93c5fd; text-decoration: none;
+      background: rgba(147,197,253,0.1); border: 1px solid rgba(147,197,253,0.22);
+      border-radius: 6px; padding: 3px 7px;
+    }
+    .design-links a:hover { background: rgba(147,197,253,0.22); }
+
+    .labels-row {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      z-index: 10; display: flex; gap: 18px; pointer-events: none;
+    }
+    .obelisk-badge {
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.03em;
+      color: var(--text); box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+    }
+    .obelisk-badge span { color: var(--muted); font-weight: 400; margin-left: 6px; }
+
+    .controls {
+      position: fixed; top: 16px; right: 16px; z-index: 10;
+      width: 280px; max-height: calc(100vh - 32px); overflow-y: auto;
+      background: var(--panel); border: 1px solid var(--border);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-radius: 14px; padding: 14px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .section { margin-bottom: 14px; }
+    .section:last-child { margin-bottom: 0; }
+    .section-title {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.09em; color: var(--muted); margin-bottom: 8px;
+    }
+    .btn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    select {
+      width: 100%; background: rgba(255,255,255,0.06); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    select option { background: #101420; color: var(--text); }
+    button {
+      appearance: none; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05); color: var(--text);
+      border-radius: 8px; padding: 7px 8px; font-size: 11px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    button:hover { background: rgba(255,255,255,0.12); }
+    button.active {
+      background: linear-gradient(135deg, rgba(124,92,255,0.85), rgba(56,189,248,0.75));
+      border-color: rgba(255,255,255,0.35); color: #fff;
+    }
+    .slider-row {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-bottom: 4px; margin-top: 8px;
+    }
+    .slider-row strong { color: var(--text); font-weight: 600; }
+    input[type="range"] {
+      width: 100%; accent-color: #7c5cff; cursor: pointer;
+    }
+    .status {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(7, 9, 15, 0.92); text-align: center; padding: 24px;
+    }
+    .status.hidden { display: none; }
+    .status-box {
+      max-width: 460px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+    .status-box h2 { font-size: 16px; margin-bottom: 8px; }
+    .status-box p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .status-box code {
+      display: inline-block; margin-top: 10px; padding: 6px 10px;
+      background: rgba(0,0,0,0.5); border-radius: 6px; color: #8be9fd; font-size: 12px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <div class="hud-top">
+    <div class="hud-header">
+      <h1>Hexagonal LED Obelisk v2</h1>
+      <button class="reload-btn" id="btn-reload" title="Fetch latest build-manifest.json &amp; models">↻ Reload</button>
+    </div>
+    <p id="hud-desc">Single-source-of-truth 3D preview synced with <code>designs.json</code> &amp; laser cut files.</p>
+    <div class="design-card">
+      <div class="svg-thumb"><img id="svg-thumb-img" alt="Source SVG" /></div>
+      <div class="design-meta">
+        <strong id="meta-name">Loading…</strong>
+        <div id="meta-dims"></div>
+        <div id="meta-cuts"></div>
+      </div>
+    </div>
+    <div class="design-links" id="design-links"></div>
+  </div>
+
+  <div class="controls">
+    <div class="section">
+      <div class="section-title">Design (from designs.json)</div>
+      <select id="design-select"></select>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Design Polarity</div>
+      <div class="btn-grid">
+        <button data-variant="both" class="active">Both</button>
+        <button data-variant="positive">Positive</button>
+        <button data-variant="negative">Negative</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Rainbow LED Pattern</div>
+      <div class="btn-grid-2">
+        <button data-led="0" class="active">Rainbow Wave</button>
+        <button data-led="1">Spiral Flow</button>
+        <button data-led="2">Spectrum Fade</button>
+        <button data-led="3">Aurora Pulse</button>
+      </div>
+      <div class="slider-row"><span>Fade Speed</span><strong id="val-speed">1.0×</strong></div>
+      <input id="sl-speed" type="range" min="0" max="3" step="0.05" value="1.0" />
+      <div class="slider-row"><span>LED Brightness</span><strong id="val-glow">0.95</strong></div>
+      <input id="sl-glow" type="range" min="0.3" max="2.4" step="0.05" value="0.95" />
+    </div>
+
+    <div class="section">
+      <div class="section-title">Inspection &amp; Lighting</div>
+      <div class="btn-grid">
+        <button data-env="night" class="active">Night</button>
+        <button data-env="dusk">Dusk</button>
+        <button data-env="studio">Workshop</button>
+      </div>
+      <div class="slider-row"><span>Layer Split (Wood / Paper / LED)</span><strong id="val-split">0%</strong></div>
+      <input id="sl-split" type="range" min="0" max="1" step="0.01" value="0" />
+      <div class="slider-row"><span>Auto-Orbit Speed</span><strong id="val-orbit">0.25</strong></div>
+      <input id="sl-orbit" type="range" min="0" max="1.5" step="0.05" value="0.25" />
+    </div>
+
+    <div class="section">
+      <div class="section-title">Camera Angles</div>
+      <div class="btn-grid-2">
+        <button data-cam="front">Front Hero</button>
+        <button data-cam="diagonal">Diagonal Tunnel</button>
+        <button data-cam="back">Back Overlap</button>
+        <button data-cam="top">Pyramidion Cap</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="labels-row" id="labels-row">
+    <div class="obelisk-badge" id="badge-pos">POSITIVE <span>Solid Wood Emblem · Glowing Background &amp; Tunnel</span></div>
+    <div class="obelisk-badge" id="badge-neg">NEGATIVE <span>Glowing Cutout Emblem · Solid Wood Panels</span></div>
+  </div>
+
+  <div class="status" id="status">
+    <div class="status-box">
+      <h2 id="status-title">Loading Obelisk Manifest…</h2>
+      <p id="status-msg">Reading <code>build-manifest.json</code> and 3D models.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+    const wrap = document.getElementById("canvas-wrap");
+    const statusEl = document.getElementById("status");
+    const statusTitle = document.getElementById("status-title");
+    const statusMsg = document.getElementById("status-msg");
+    const designSelect = document.getElementById("design-select");
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07090f);
+    scene.fog = new THREE.FogExp2(0x07090f, 0.085);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(0, 1.55, 4.35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    wrap.appendChild(renderer.domElement);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.34, 0.40, 0.48
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1.25, 0);
+    controls.maxPolarAngle = Math.PI * 0.495;
+    controls.minDistance = 0.9;
+    controls.maxDistance = 11.0;
+
+    const hemiLight = new THREE.HemisphereLight(0x8fa8ff, 0x1a1525, 0.28);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xfff1dc, 0.65);
+    keyLight.position.set(3.2, 4.8, 3.8);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x7aa6ff, 0.45);
+    rimLight.position.set(-3.5, 2.8, -3.0);
+    scene.add(rimLight);
+
+    const floorGeo = new THREE.CircleGeometry(10, 64);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x0a0d16, roughness: 0.35, metalness: 0.45 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(10, 24, 0x2a3145, 0x151926);
+    grid.position.y = 0.002;
+    scene.add(grid);
+
+    const rainbowUniforms = {
+      uTime: { value: 0.0 },
+      uMode: { value: 0 },
+      uBrightness: { value: 0.95 },
+      uObeliskHeight: { value: 2.545 }
+    };
+
+    const rainbowPaperShader = new THREE.ShaderMaterial({
+      uniforms: rainbowUniforms,
+      side: THREE.DoubleSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vLocalPos;
+        void main() {
+          vLocalPos = position;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform int uMode;
+        uniform float uBrightness;
+        uniform float uObeliskHeight;
+        varying vec3 vLocalPos;
+
+        vec3 hsv2rgb(vec3 c) {
+          vec4 K = vec4(1.0, 2.0 / 3.0, 1.0 / 3.0, 3.0);
+          vec3 p = abs(fract(c.xxx + K.xyz) * 6.0 - K.www);
+          return c.z * mix(K.xxx, clamp(p - K.xxx, 0.0, 1.0), c.y);
+        }
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float paperGrain(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+
+        void main() {
+          float h = clamp(vLocalPos.y / uObeliskHeight, 0.0, 1.0);
+          float angle = atan(vLocalPos.z, vLocalPos.x) / 6.2831853 + 0.5;
+          float hue = 0.0; float sat = 0.92; float lum = 0.95;
+
+          if (uMode == 0) {
+            hue = fract(h * 1.35 - uTime * 0.18 + angle * 0.25);
+            lum = 0.90 + 0.10 * sin(h * 10.0 - uTime * 2.2);
+          } else if (uMode == 1) {
+            hue = fract(angle * 1.0 + h * 1.4 - uTime * 0.25);
+            sat = 0.95;
+          } else if (uMode == 2) {
+            hue = fract(uTime * 0.09 + h * 0.35);
+            sat = 0.88;
+          } else {
+            hue = fract(0.55 + 0.38 * sin(h * 3.8 - uTime * 0.65) + 0.18 * cos(angle * 6.2831 + uTime * 0.4));
+            sat = 0.86 + 0.12 * sin(h * 6.0 + uTime);
+            lum = 0.86 + 0.14 * sin(h * 8.0 - uTime * 1.6);
+          }
+
+          float fiber = 0.90 + 0.14 * (paperGrain(vec2(angle * 140.0, h * 420.0)) * 0.6 + paperGrain(vec2(angle * 45.0, h * 130.0)) * 0.4);
+          vec3 col = mix(hsv2rgb(vec3(hue, sat, lum)), vec3(1.0, 0.96, 0.90), 0.05) * fiber * uBrightness;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+
+    const posGlowLight = new THREE.PointLight(0xff66cc, 2.5, 4.5);
+    posGlowLight.position.set(-0.72, 1.25, 0.0);
+    scene.add(posGlowLight);
+    const negGlowLight = new THREE.PointLight(0x44ccff, 2.5, 4.5);
+    negGlowLight.position.set(0.72, 1.25, 0.0);
+    scene.add(negGlowLight);
+
+    const loader = new GLTFLoader();
+    let manifest = null;
+    let activeDesignId = null;
+    let groups = { positive: null, negative: null };
+    let layerParts = { positive: {}, negative: {} };
+
+    function clearCurrentModels() {
+      for (const k of ["positive", "negative"]) {
+        if (groups[k]) {
+          scene.remove(groups[k]);
+          groups[k].traverse((obj) => {
+            if (obj.isMesh) {
+              obj.geometry?.dispose();
+              if (obj.material && obj.material !== rainbowPaperShader) obj.material.dispose();
+            }
+          });
+          groups[k] = null;
+        }
+        layerParts[k] = {};
+      }
+    }
+
+    function prepareObelisk(gltf, key, centerFace) {
+      const root = gltf.scene;
+      // Rotate so centerFace (1..6) faces directly toward +Z camera: alpha = 3pi/2 - (centerFace-1)*pi/3
+      const theta = ((centerFace - 1) * Math.PI) / 3;
+      root.rotation.y = (3 * Math.PI) / 2 - theta;
+
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const name = obj.name || obj.parent?.name || "";
+        if (name.includes("RainbowDiffuserPaper") || name.includes("RainbowLedCore")) {
+          obj.material = rainbowPaperShader;
+          if (name.includes("Paper")) layerParts[key].paper = obj;
+          if (name.includes("LedCore")) layerParts[key].led = obj;
+        } else {
+          if (obj.material) {
+            obj.material.roughness = 0.72;
+            obj.material.metalness = 0.04;
+            obj.material.needsUpdate = true;
+          }
+          layerParts[key].wood = obj;
+        }
+      });
+
+      const wrapper = new THREE.Group();
+      wrapper.add(root);
+      scene.add(wrapper);
+      groups[key] = wrapper;
+    }
+
+    async function loadDesign(designId) {
+      const d = manifest.designs.find((x) => x.id === designId) || manifest.designs[0];
+      activeDesignId = d.id;
+      designSelect.value = d.id;
+
+      statusEl.classList.remove("hidden");
+      statusTitle.textContent = `Loading "${d.name}"…`;
+      statusMsg.innerHTML = `Fetching <code>${d.variants.positive.glb}</code> &amp; <code>${d.variants.negative.glb}</code>.`;
+
+      const vq = `?v=${manifest.buildId}`;
+      document.getElementById("hud-desc").textContent = d.description || "8 ft 4 in hexagonal LED obelisk.";
+      document.getElementById("svg-thumb-img").src = `../${d.svg}${vq}`;
+      document.getElementById("meta-name").textContent = d.name;
+      document.getElementById("meta-dims").textContent =
+        `${d.emblemWidthIn}" W × ${d.emblemHeightIn}" H · ${d.wrapMode} · ${manifest.woodThicknessIn}" wood`;
+      document.getElementById("meta-cuts").textContent =
+        `Cut savings: Pos ${d.variants.positive.savingsPct}% · Neg ${d.variants.negative.savingsPct}%`;
+      document.getElementById("design-links").innerHTML = `
+        <a href="../${d.svg}" target="_blank">Source SVG</a>
+        <a href="../${d.unwrappedPreview}${vq}" target="_blank">2D Unwrapped</a>
+        <a href="../${d.variants.positive.cutSheetPreview}${vq}" target="_blank">Pos Sheets</a>
+        <a href="../${d.variants.negative.cutSheetPreview}${vq}" target="_blank">Neg Sheets</a>
+      `;
+
+      const [posGltf, negGltf] = await Promise.all([
+        loader.loadAsync(`../${d.variants.positive.glb}${vq}`),
+        loader.loadAsync(`../${d.variants.negative.glb}${vq}`),
+      ]);
+
+      clearCurrentModels();
+      prepareObelisk(posGltf, "positive", d.centerFace || 5);
+      prepareObelisk(negGltf, "negative", d.centerFace || 5);
+      setVariant(currentVariant);
+      statusEl.classList.add("hidden");
+    }
+
+    async function loadManifest(keepSelection = false) {
+      try {
+        const res = await fetch(`../build-manifest.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        manifest = await res.json();
+
+        designSelect.innerHTML = "";
+        for (const d of manifest.designs) {
+          const opt = document.createElement("option");
+          opt.value = d.id;
+          opt.textContent = d.name;
+          designSelect.appendChild(opt);
+        }
+
+        const urlParam = new URLSearchParams(window.location.search).get("design");
+        const targetId = (keepSelection && activeDesignId) || urlParam || manifest.defaultDesign || manifest.designs[0].id;
+        await loadDesign(targetId);
+      } catch (err) {
+        console.error(err);
+        statusTitle.textContent = "Serve this folder over local HTTP";
+        statusMsg.innerHTML =
+          "Browsers block loading local files via <code>file://</code>. Start a local server in the repository root:<br><code>python3 -m http.server 8080</code><br><br>Then open <code>http://localhost:8080/viewer/</code>.";
+      }
+    }
+
+    let currentVariant = "both";
+    let speed = 1.0;
+    let orbitSpeed = 0.25;
+    let splitAmount = 0.0;
+
+    function setVariant(v) {
+      currentVariant = v;
+      document.querySelectorAll("[data-variant]").forEach(b => b.classList.toggle("active", b.dataset.variant === v));
+      const bPos = document.getElementById("badge-pos");
+      const bNeg = document.getElementById("badge-neg");
+      if (v === "both") {
+        if (groups.positive) { groups.positive.visible = true; groups.positive.position.x = -0.72; }
+        if (groups.negative) { groups.negative.visible = true; groups.negative.position.x = 0.72; }
+        posGlowLight.visible = true; posGlowLight.position.x = -0.72;
+        negGlowLight.visible = true; negGlowLight.position.x = 0.72;
+        bPos.style.display = ""; bNeg.style.display = "";
+      } else if (v === "positive") {
+        if (groups.positive) { groups.positive.visible = true; groups.positive.position.x = 0; }
+        if (groups.negative) { groups.negative.visible = false; }
+        posGlowLight.visible = true; posGlowLight.position.x = 0;
+        negGlowLight.visible = false;
+        bPos.style.display = ""; bNeg.style.display = "none";
+      } else {
+        if (groups.positive) { groups.positive.visible = false; }
+        if (groups.negative) { groups.negative.visible = true; groups.negative.position.x = 0; }
+        posGlowLight.visible = false;
+        negGlowLight.visible = true; negGlowLight.position.x = 0;
+        bPos.style.display = "none"; bNeg.style.display = "";
+      }
+      applySplit();
+    }
+
+    function applySplit() {
+      for (const key of ["positive", "negative"]) {
+        const p = layerParts[key];
+        if (p.paper) p.paper.position.y = splitAmount * 0.45;
+        if (p.led) p.led.position.y = splitAmount * 0.90;
+      }
+    }
+
+    function setEnv(mode) {
+      document.querySelectorAll("[data-env]").forEach(b => b.classList.toggle("active", b.dataset.env === mode));
+      if (mode === "night") {
+        scene.background.setHex(0x07090f); scene.fog.color.setHex(0x07090f);
+        hemiLight.intensity = 0.28; keyLight.intensity = 0.65; rimLight.intensity = 0.45;
+        bloomPass.strength = 0.34; floorMat.color.setHex(0x0a0d16);
+      } else if (mode === "dusk") {
+        scene.background.setHex(0x161a2b); scene.fog.color.setHex(0x161a2b);
+        hemiLight.intensity = 0.95; keyLight.intensity = 1.45; rimLight.intensity = 0.85;
+        bloomPass.strength = 0.40; floorMat.color.setHex(0x1a1f30);
+      } else {
+        scene.background.setHex(0x2c3240); scene.fog.color.setHex(0x2c3240);
+        hemiLight.intensity = 1.65; keyLight.intensity = 2.1; rimLight.intensity = 1.0;
+        bloomPass.strength = 0.20; floorMat.color.setHex(0x323846);
+      }
+    }
+
+    function setCameraPreset(preset) {
+      if (preset === "front") {
+        camera.position.set(0, 1.45, currentVariant === "both" ? 4.3 : 3.4);
+        controls.target.set(0, 1.25, 0);
+      } else if (preset === "diagonal") {
+        camera.position.set(2.4, 1.35, 2.75);
+        controls.target.set(0, 1.20, 0);
+      } else if (preset === "back") {
+        camera.position.set(0, 1.45, currentVariant === "both" ? -4.3 : -3.4);
+        controls.target.set(0, 1.25, 0);
+      } else if (preset === "top") {
+        camera.position.set(1.5, 3.0, 1.9);
+        controls.target.set(0, 2.25, 0);
+      }
+      controls.update();
+    }
+
+    designSelect.addEventListener("change", (e) => loadDesign(e.target.value));
+    document.getElementById("btn-reload").addEventListener("click", () => loadManifest(true));
+    document.querySelectorAll("[data-variant]").forEach(btn => btn.addEventListener("click", () => setVariant(btn.dataset.variant)));
+    document.querySelectorAll("[data-led]").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-led]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      rainbowUniforms.uMode.value = parseInt(btn.dataset.led, 10);
+    }));
+    document.querySelectorAll("[data-env]").forEach(btn => btn.addEventListener("click", () => setEnv(btn.dataset.env)));
+    document.querySelectorAll("[data-cam]").forEach(btn => btn.addEventListener("click", () => setCameraPreset(btn.dataset.cam)));
+
+    document.getElementById("sl-speed").addEventListener("input", (e) => {
+      speed = parseFloat(e.target.value);
+      document.getElementById("val-speed").textContent = `${speed.toFixed(2)}×`;
+    });
+    document.getElementById("sl-glow").addEventListener("input", (e) => {
+      const v = parseFloat(e.target.value);
+      rainbowUniforms.uBrightness.value = v;
+      document.getElementById("val-glow").textContent = v.toFixed(2);
+    });
+    document.getElementById("sl-split").addEventListener("input", (e) => {
+      splitAmount = parseFloat(e.target.value);
+      document.getElementById("val-split").textContent = `${Math.round(splitAmount * 100)}%`;
+      applySplit();
+    });
+    document.getElementById("sl-orbit").addEventListener("input", (e) => {
+      orbitSpeed = parseFloat(e.target.value);
+      document.getElementById("val-orbit").textContent = orbitSpeed.toFixed(2);
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+    const tmpCol = new THREE.Color();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      rainbowUniforms.uTime.value += dt * speed;
+      const t = rainbowUniforms.uTime.value;
+
+      tmpCol.setHSL((t * 0.12) % 1.0, 0.85, 0.55);
+      posGlowLight.color.copy(tmpCol);
+      tmpCol.setHSL((t * 0.12 + 0.35) % 1.0, 0.85, 0.55);
+      negGlowLight.color.copy(tmpCol);
+
+      if (orbitSpeed > 0.001) {
+        const dAng = dt * orbitSpeed * 0.45;
+        if (groups.positive) groups.positive.rotation.y += dAng;
+        if (groups.negative) groups.negative.rotation.y += dAng;
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    loadManifest(false);
+    animate();
+  </script>
+</body>
+</html>
